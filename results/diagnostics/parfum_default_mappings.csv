@@ -1,0 +1,10 @@
+target,relative_file,source_column,transformation
+da_price,input_data/input_da_prices_2019_2025.csv,DE_LU,rename selected country price column to da_price
+gas_act,input_prep/historical_data/historical_data_generation_by_production_type_2019_2025.xlsx,Fossil Gas_Actual,resample to configured frequency and rename to gas_act
+gas_availability_factor,database/historical_thermal_avail_DE_2019_2025.csv,Fossil Gas_DE_LU,resample to configured frequency
+gas_installed_capacity,input_data/input_installed_capacity_2019_2030.csv,Fossil Gas_DE_LU,forward-fill monthly installed capacity to model timestamps
+gas_avail,derived,"gas_availability_factor, gas_installed_capacity",gas_avail = gas_availability_factor * gas_installed_capacity
+gas_fuel_cost,input_data/input_fuel_costs_2019_2030.csv,NaturalGas,rename selected gas fuel-cost column
+co2_price,input_data/input_co2_prices_2019_2030.csv,Co2_EUR_per_tonne,rename selected CO2 price column
+gas_mc,derived,"gas_fuel_cost, co2_price",gas_mc = gas_fuel_cost + co2_price * 0.20196
+temperature,input_data/input_temperature_2019_2030.csv,DE,rename selected country temperature column

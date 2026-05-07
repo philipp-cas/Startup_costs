@@ -1,0 +1,14 @@
+project_root: "C:/Users/Philipp.Castro/OneDrive - Universitaet Duisburg-Essen/Dokumente/Git/Startup_costs"
+parfum_repo: "C:/Users/Philipp.Castro/OneDrive - Universitaet Duisburg-Essen/Dokumente/Git/ParFUM_FeVEA"
+
+data:
+  raw: "data/raw"
+  interim: "data/interim"
+  processed: "data/processed"
+  external: "data/external"
+
+results:
+  figures: "results/figures"
+  tables: "results/tables"
+  logs: "results/logs"
+  diagnostics: "results/diagnostics"

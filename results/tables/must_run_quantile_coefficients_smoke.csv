@@ -1,0 +1,2 @@
+prediction_year,quantile,train_years,style,coef_constant,coef_hdd,coef_cdd
+2024,0.05,"2021,2022,2023",parfum_hdd_cdd,1764.700000162657,164.3152322350593,437.19126697048955

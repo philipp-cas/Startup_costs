@@ -1,0 +1,5 @@
+check,count
+negative_prices,1283
+negative_available_capacity,0
+generation_above_availability,23
+fuel_cost_missing_or_non_positive,0

@@ -1,0 +1,19 @@
+metric,value
+n_observations,8856
+start,2023-05-01 00:00:00
+end,2025-08-31 23:00:00
+share_missing_price,0.0
+share_missing_fuel_cost,0.0
+share_missing_must_run,0.0
+share_missing_flexible_capacity,0.0
+share_missing_simulated_flexible_generation,0.0
+share_missing_simulated_total_gas_generation,0.0
+share_missing_observed_gas_generation,0.0
+share_missing_observed_flexible_generation,0.0
+share_missing_available_gas_capacity,0.0
+negative_prices,769
+non_positive_fuel_costs,0
+observed_generation_above_available_capacity,0
+must_run_above_available_capacity,0
+flexible_capacity_equal_zero,0
+simulated_generation_above_available_capacity,0

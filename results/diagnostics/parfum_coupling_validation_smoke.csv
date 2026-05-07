@@ -1,0 +1,7 @@
+check,count
+negative_capacity_or_generation_values,0
+online_plus_offline_capacity_identity_violations,0
+mso_generation_exceeds_online_capacity,0
+negative_online_headroom,0
+non_finite_total_generation_with_mustrun,0
+mso_generation_exceeds_observed_gas_generation,47

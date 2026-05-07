@@ -1,0 +1,237 @@
+project:
+  name: "startup_costs"
+  frequency: "60min"
+  country: "DE"
+  start_date: "2023-01-01"
+  end_date: "2025-12-31"
+
+paths:
+  parfum_repo: "C:/Users/Philipp.Castro/OneDrive - Universitaet Duisburg-Essen/Dokumente/Git/ParFUM_FeVEA"
+  project_root: "C:/Users/Philipp.Castro/OneDrive - Universitaet Duisburg-Essen/Dokumente/Git/Startup_costs"
+
+columns:
+  datetime: "DateTime"
+  price: "da_price"
+  observed_generation: "gas_act"
+  availability: "gas_avail"
+  fuel_cost: "gas_mc"
+  residual_load: "residual_load"
+  temperature: "temperature"
+
+data_sources:
+  use_parfum_defaults: true
+  canonical_input_file: null
+  price_file: null
+  generation_file: null
+  availability_file: null
+  installed_capacity_file: null
+  fuel_cost_file: null
+  co2_price_file: null
+  weather_file: null
+  notes: "If use_parfum_defaults is true, the builder reads the configured ParFUM input files with explicit default mappings."
+
+parfum_default_sources:
+  price_file: "input_data/input_da_prices_2019_2025.csv"
+  price_col: "DE_LU"
+  generation_file: "input_prep/historical_data/historical_data_generation_by_production_type_2019_2025.xlsx"
+  generation_col: "Fossil Gas_Actual"
+  availability_factor_file: "database/historical_thermal_avail_DE_2019_2025.csv"
+  availability_factor_col: "Fossil Gas_DE_LU"
+  installed_capacity_file: "input_data/input_installed_capacity_2019_2030.csv"
+  installed_capacity_col: "Fossil Gas_DE_LU"
+  fuel_cost_file: "input_data/input_fuel_costs_2019_2030.csv"
+  fuel_cost_col: "NaturalGas"
+  co2_price_file: "input_data/input_co2_prices_2019_2030.csv"
+  co2_price_col: "Co2_EUR_per_tonne"
+  temperature_file: "input_data/input_temperature_2019_2030.csv"
+  temperature_col: "DE"
+
+fuel_costs:
+  include_co2: true
+  gas_co2_t_per_mwh_th: 0.20196
+
+capacity_adjustment:
+  enabled: true
+  method: "empirical_peak_envelope"
+  # options:
+  #   none
+  #   empirical_peak_envelope
+  #   fixed_market_share
+  #
+  # Motivation:
+  # Installed/technically available gas capacity includes capacity that may not
+  # be price-responsive in the day-ahead market: reserves, industrial/autoproducer
+  # units, heat-led CHP, units with local constraints, and other capacity that is
+  # technically installed but not generally dispatched by the merit order.
+  #
+  # This adjustment is implemented inside Startup_costs and should not be
+  # confused with ParFUM's own availability correction.
+  technical_availability_col: "gas_capacity_basis_mw"
+  adjusted_availability_col: "gas_avail"
+  groupby: "year_month"
+  peak_quantile: 0.995
+  margin_mw: 500.0
+  fixed_market_share: 1.0
+  min_capacity_mw: 0.0
+  save_diagnostics: true
+
+gas_availability:
+  enabled: true
+  production_type: "Fossil Gas"
+  map_code: "DE_LU"
+  capacity_basis: "saved_available_capacity"
+  # options:
+  #   canonical_technical
+  #   saved_available_capacity
+  #   registered_available_capacity
+  #   registered_capacity
+  #   production_unit_capacity
+  #   production_unit_available_capacity
+  #
+  # saved_available_capacity reads the absolute availability exported by the
+  # outage-based thermal availability pipeline. registered_* is available when
+  # a normalized outage-events file is configured or fetched by the startup
+  # project. production_unit_* uses ENTSO-E 14.1.B Installed Capacity Per
+  # Production Unit as an explicit unit-level capacity basis. This is
+  # intentionally handled inside Startup_costs.
+  saved_outputs:
+    enabled: true
+    ts_ins_file: "output_data/20260416_hist_DE_LU_2019_2025/20260416_hist_DE_LU_2019_2025_ts_ins.csv"
+    ts_pt_av_abs_file: "output_data/20260416_hist_DE_LU_2019_2025/20260416_hist_DE_LU_2019_2025_ts_pt_av_abs.csv"
+    ts_pt_av_rel_file: "output_data/20260416_hist_DE_LU_2019_2025/20260416_hist_DE_LU_2019_2025_ts_pt_av_rel.csv"
+    stats_units_file: "output_data/20260416_hist_DE_LU_2019_2025/20260416_hist_DE_LU_2019_2025_stats_units.xlsx"
+  outage_events_file: null
+  production_unit_capacity_file: "data/processed/gas_production_unit_capacity.csv"
+  api:
+    enabled: false
+    start_date: "2024-06-03 00:00:00"
+    end_date: "2024-06-05 23:00:00"
+    output_raw_file: "data/external/entsoe_gas_outages_raw.csv"
+    output_normalized_file: "data/external/entsoe_gas_outages_normalized.csv"
+    output_registered_availability_file: "data/processed/gas_registered_availability.csv"
+    output_production_unit_capacity_units_file: "data/external/entsoe_gas_production_unit_capacity_units.csv"
+    output_production_unit_capacity_file: "data/processed/gas_production_unit_capacity.csv"
+
+methodology:
+  price_endogeneity_mode: "baseline"
+
+  baseline:
+    price_source: "observed"
+
+  local_price_impact:
+    mode: "constant"
+    rho_constant: 0.0
+    rho_file: null
+    perturbation_mw: 500.0
+    use_own_quantity_impact: true
+    price_floor: null
+    price_cap: null
+
+  fixed_point:
+    max_iterations: 20
+    tolerance: 0.01
+    damping: 0.5
+    initial_price_source: "observed"
+    enabled: false
+
+parfum_coupling:
+  enabled: false
+
+  interpretation: "dynamic_online_capacity"
+  # options:
+  #   dynamic_online_capacity
+  #   fixed_generation_override
+  #   price_impact_only
+
+  on_full_treatment: "fixed_generation"
+  # options:
+  #   fixed_generation
+  #   online_capacity_available
+
+  on_mso_treatment: "fixed_mso_plus_headroom"
+  # options:
+  #   fixed_mso_only
+  #   fixed_mso_plus_headroom
+
+  export_outputs_for_parfum: true
+
+  output_files:
+    gas_state_summary: "data/processed/parfum_gas_state_summary.csv"
+    gas_capacity_override: "data/processed/parfum_gas_capacity_override.csv"
+    gas_generation_override: "data/processed/parfum_gas_generation_override.csv"
+
+  parfum_repo: "C:/Users/Philipp.Castro/OneDrive - Universitaet Duisburg-Essen/Dokumente/Git/ParFUM_FeVEA"
+
+  run_parfum_directly: false
+  # Keep false for now unless a safe callable ParFUM interface is identified.
+
+  notes:
+    - "ParFUM does not model start-up costs. It is used as a market-clearing module conditional on outputs from the start-up-cost module."
+
+development:
+  smoke_test:
+    enabled: false
+    start_date: "2024-06-03"
+    end_date: "2024-06-09"
+    n_classes: 10
+    forecast_horizon_hours: 12
+    startup_cost_grid: [0, 200, 500]
+
+must_run:
+  preferred_method: "quantile_regression"
+  methods: ["weekly_minimum", "quantile_regression"]
+  quantile: 0.05
+  heating_base: 15
+  cooling_base: 25
+  fallback_to_weekly_if_preferred_missing: false
+  quantile_regression:
+    style: "parfum_hdd_cdd"
+    source: "parfum_defaults"
+    target_generation_file: null
+    target_generation_col: null
+    temperature_file: null
+    temperature_col: null
+    country: "DE"
+    feature_columns: ["constant", "hdd", "cdd"]
+  training_scheme:
+    early_years: [2019, 2020, 2021]
+    rolling_window_years: 3
+    future_train_years: [2023, 2024, 2025]
+
+fleet:
+  n_classes: 100
+  eta_min: 0.40
+  eta_max: 0.60
+  delta_eta_mso: 0.06
+  mso_frac: 0.30
+
+dispatch:
+  rule: "rolling_horizon_dp"
+  # options:
+  #   rolling_horizon_dp
+  #   rolling_startup_heuristic
+  #   finite_horizon_dp
+  #   blockwise_heuristic
+  #   static_merit_order
+  initial_online_state: 0
+  forecast_horizon_hours: 24
+  discount_factor: 1.0
+  terminal_value: "zero"
+  drop_last_incomplete_horizon: true
+  startup_cost_per_mw: 200.0
+  price_col: "da_price"
+  fuel_cost_col: "gas_mc"
+  availability_col: "gas_avail"
+  observed_generation_col: "gas_act"
+
+estimation:
+  startup_cost_grid_min: 0
+  startup_cost_grid_max: 1000
+  startup_cost_grid_step: 25
+  primary_objective: "rmse"
+  compare_against: "flexible_generation"
+
+sample:
+  years: [2023, 2024, 2025]
+  restrict_to_summer: true
+  summer_months: [5, 6, 7, 8]

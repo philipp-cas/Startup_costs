@@ -1,0 +1,498 @@
+# Start-up Costs for Gas-Fired Power Plants
+
+This project estimates and prepares the integration of gas-fired power plant start-up costs in a fundamental electricity market model.
+
+The research question is:
+
+> How can start-up costs of gas-fired power plants be represented in a fundamental merit-order electricity market model, given that start-up decisions are forward-looking, state-dependent, and price-endogenous?
+
+## Why Start-up Costs Matter
+
+Static merit-order models represent fuel and CO2 costs as marginal costs per MWh. Start-up costs are different because they are incurred once when a unit moves from `OFF` to `ON`. A gas unit may therefore stay online at minimum load during a short low-price spell if the loss from remaining online is smaller than the cost of shutting down and restarting later.
+
+The current default specification is an exogenous-price empirical baseline. Observed day-ahead prices are treated as given. The code also contains a local price-impact mode and ParFUM coupling artifacts, but the full endogenous-price fixed point is still a planned extension.
+
+## Baseline Empirical Strategy
+
+The first baseline estimates one aggregate start-up cost parameter in EUR/MW for flexible gas-fired generation.
+
+Main assumptions:
+
+- sample years: 2023, 2024, and 2025
+- summer months: May, June, July, and August
+- observed prices are exogenous
+- aggregate gas generation is used, not plant-level generation
+- observed gas generation is decomposed into must-run and flexible generation
+- flexible gas capacity is available gas capacity net of must-run
+- the flexible fleet is split equally across 100 synthetic efficiency classes
+- full-load efficiencies are uniformly spaced from 40% to 60%
+- minimum-load output is 30% of flexible class capacity
+- minimum-load efficiency is 6 percentage points below full-load efficiency
+- one uniform start-up cost parameter is used for all classes
+- the default empirical dispatch rule is `rolling_horizon_dp`
+
+The core decomposition is:
+
+```text
+gas_generation_observed = must_run_generation + flexible_gas_generation
+flexible_gas_observed = max(gas_generation_observed - estimated_must_run, 0)
+flexible_available_gas_capacity = max(available_gas_capacity - estimated_must_run_generation, 0)
+```
+
+In the baseline specification, must-run generation is removed before constructing the synthetic flexible gas fleet. This avoids assigning non-price-driven generation to price-responsive efficiency classes. The model is calibrated on flexible gas generation only; total gas generation is reported as a diagnostic after adding must-run back to simulated flexible generation.
+
+## Must-Run Estimation
+
+Must-run handling is configurable in `config/config.yaml`:
+
+```yaml
+must_run:
+  preferred_method: "quantile_regression"
+  methods: ["weekly_minimum", "quantile_regression"]
+```
+
+Available methods:
+
+- `quantile_regression`: preferred current baseline. The default style is `parfum_hdd_cdd`, which mirrors the ParFUM must-run logic: aggregate historical gas generation is regressed on a constant, daily heating degree days, and daily cooling degree days using `statsmodels.QuantReg`.
+- `weekly_minimum`: transparent benchmark based on weekly minimum observed gas generation.
+
+The ParFUM-style quantile regression reads ParFUM inputs read-only:
+
+- generation: `input_prep/historical_data/historical_data_generation_by_production_type_2019_2025.xlsx`, column `Fossil Gas_Actual`
+- temperature: `input_data/input_temperature_2019_2030.csv`, column `DE`
+
+Training windows follow the ParFUM convention:
+
+- 2019-2021: train on 2019-2021
+- 2022-2025: train on the previous three years
+- 2026-2030: train on 2023-2025
+
+The selected method is saved in `must_run_preferred_method`. The dispatch workflow always uses `must_run_preferred`, subtracts it before constructing the flexible gas fleet, and adds it back only for total-generation diagnostics.
+
+For each class and hour:
+
+```text
+mc_full = gas_fuel_cost / eta_full
+mc_mso = gas_fuel_cost / eta_mso
+```
+
+## Dispatch Rule Hierarchy
+
+The project separates five dispatch rules:
+
+- `rolling_horizon_dp`: preferred empirical rule for calibration and later fundamental-model integration. At each hour and class it solves a short `H`-hour dynamic program, applies only the first action, updates the online state, and repeats. This can choose paths inside the horizon, for example running for several hours, shutting down through a bad-price interval, and restarting later.
+- `rolling_startup_heuristic`: simpler score-based heuristic. It uses aggregate start and stay-online scores over `H` hours but does not optimize the full action path inside the horizon.
+- `finite_horizon_dp`: ex-post finite-horizon Bellman benchmark using the realized future price path over the full sample. It is useful for validating the dynamic logic, but it assumes perfect foresight over the sample and should not be interpreted as the preferred operational rule.
+- `blockwise_heuristic`: ex-post low-price-block benchmark comparing MSO losses with avoided start-up costs.
+- `static_merit_order`: diagnostic benchmark without intertemporal start-up-cost logic.
+
+Default rolling-horizon DP:
+
+- each class keeps a previous online state `0/1`
+- at every hour, the model solves a small DP over the next `H` hours with actions `OFF`, `ON_MSO`, and `ON_FULL`
+- start-up costs are charged only when the previous state is `OFF` and the selected action is `ON_MSO` or `ON_FULL`
+- the rule accepts any externally supplied base price series: observed prices, local price-impact prices, or future ParFUM-generated prices
+- if another module already provides action-specific prices, `ON_MSO` and `ON_FULL` prices can be passed directly and are used in the current and forward operating-profit calculations
+- terminal value at the end of the rolling window is currently zero
+- only the first action from the optimal `H`-hour policy is implemented in the realized path
+- `H`, the discount factor, terminal value, initial state, and incomplete-horizon handling are configured in `dispatch`
+
+For a previously offline class inside the rolling DP, the first-period value comparison is:
+
+```text
+value_OFF_from_OFF  = pi_off  + discounted continuation value offline
+value_MSO_from_OFF  = pi_mso  - startup_cost + discounted continuation value online
+value_FULL_from_OFF = pi_full - startup_cost + discounted continuation value online
+```
+
+For an already online class, no start-up cost is charged:
+
+```text
+value_OFF_from_ON  = pi_off  + discounted continuation value offline
+value_MSO_from_ON  = pi_mso  + discounted continuation value online
+value_FULL_from_ON = pi_full + discounted continuation value online
+```
+
+A previously offline class is therefore activated only if the optimal path over the forecast horizon justifies paying the start-up cost. This is the current empirical interpretation of the estimated start-up-cost parameter.
+
+Rolling start-up heuristic:
+
+- each class keeps a previous online state `0/1`
+- a previously offline class starts only if its expected positive full-load contribution margin per MW over the next `H` hours covers `startup_cost_per_mw`
+- once online, a class may remain at MSO if expected MSO losses over the same horizon are smaller than the avoided cost of shutting down and restarting later
+- unlike `rolling_horizon_dp`, this rule does not optimize an OFF/ON_MSO/ON_FULL sequence inside the horizon
+
+For a previously offline class, the start score is:
+
+```text
+ECMRate_i,t^H =
+    sum_h discount_factor^h
+        * max(price_t+h - mc_full_i,t+h, 0)
+        * duration_hours_t+h
+```
+
+The class is activated if:
+
+```text
+ECMRate_i,t^H >= startup_cost_per_mw
+```
+
+Under the heuristic, the empirical result should be interpreted as a calibrated start score: a previously offline gas class is activated if its expected positive full-load contribution margin over the next `H` hours exceeds the estimated start-up cost per MW.
+
+For a previously online class, the stay-online MSO loss score is:
+
+```text
+MSOLossRate_i,t^H =
+    sum_h discount_factor^h
+        * max(mc_mso_i,t+h - price_t+h, 0)
+        * mso_frac
+        * duration_hours_t+h
+```
+
+The class remains at MSO if:
+
+```text
+MSOLossRate_i,t^H < startup_cost_per_mw
+```
+
+Finite-horizon DP benchmark:
+
+- for each class, solve a finite-horizon dynamic program with previous online state `0/1`
+- available actions are `OFF`, `ON_MSO`, and `ON_FULL`
+- terminal values are zero
+- start-up costs are charged only for transitions from previous state `OFF` to `ON_MSO` or `ON_FULL`
+- after the backward recursion, simulate the optimal class path forward from `dispatch.initial_online_state`
+
+For an offline class, the DP compares:
+
+```text
+value_OFF_from_OFF  = pi_off  + V_next(0)
+value_MSO_from_OFF  = pi_mso  - startup_cost + V_next(1)
+value_FULL_from_OFF = pi_full - startup_cost + V_next(1)
+```
+
+For an already online class, no start-up cost is charged:
+
+```text
+value_OFF_from_ON  = pi_off  + V_next(0)
+value_MSO_from_ON  = pi_mso  + V_next(1)
+value_FULL_from_ON = pi_full + V_next(1)
+```
+
+A positive current full-load margin is therefore not sufficient to start. Starting occurs only when the value of becoming online, including current and future margins, exceeds the value of remaining offline after paying the start-up cost. This creates hysteresis and allows `ON_MSO` operation as a state-preserving mode.
+
+Because this DP uses the realized future price path and terminal value over the sample, it is an ex-post perfect-foresight benchmark. It remains important for checking Bellman logic but is not the default empirical rule.
+
+The previous blockwise rule remains available as `dispatch.rule: "blockwise_heuristic"`.
+
+Blockwise heuristic logic:
+
+- `ON_FULL` if observed price is at least full-load marginal cost
+- otherwise identify contiguous low-profit blocks
+- compute cumulative MSO losses over each block
+- compare MSO losses with avoided start-up costs
+- choose `ON_MSO` for the block if MSO losses are smaller
+- otherwise choose `OFF`
+
+This is an ex-post approximation: stay online at minimum load if preserving the online state is cheaper than shutting down and restarting after the low-price spell. It is no longer the main baseline.
+
+## Running the Workflow
+
+Run scripts from the project root. The fourth script still has the historical name `04_run_exogenous_price_dispatch.py`, but it now reads `methodology.price_endogeneity_mode` from the config and can run the implemented price modes.
+
+```powershell
+python -B scripts/01_build_dataset.py
+python -B scripts/02_estimate_must_run.py
+python -B scripts/03_build_synthetic_fleet.py
+python -B scripts/04_run_exogenous_price_dispatch.py
+python -B scripts/05_startup_cost_sensitivity.py --full-run
+```
+
+Use the inspection scripts if the ParFUM data mapping still needs to be checked:
+
+```powershell
+python -B scripts/00_check_inputs.py
+python -B scripts/07_inspect_parfum_repository.py
+```
+
+## ParFUM Input Mappings
+
+ParFUM is used as a read-only reference and data source. The baseline builder uses explicit mappings from `config/config.yaml` when `data_sources.use_parfum_defaults` is `true`.
+
+Current default mappings:
+
+- `da_price`: `input_data/input_da_prices_2019_2025.csv`, column `DE_LU`
+- `gas_act`: `input_prep/historical_data/historical_data_generation_by_production_type_2019_2025.xlsx`, column `Fossil Gas_Actual`
+- `gas_availability_factor`: `database/historical_thermal_avail_DE_2019_2025.csv`, column `Fossil Gas_DE_LU`
+- `gas_installed_capacity`: `input_data/input_installed_capacity_2019_2030.csv`, column `Fossil Gas_DE_LU`
+- `gas_technical_avail`: derived as `gas_availability_factor * gas_installed_capacity`
+- `gas_avail`: market-eligible gas capacity after the `capacity_adjustment` step inside `Startup_costs`
+- `gas_fuel_cost`: `input_data/input_fuel_costs_2019_2030.csv`, column `NaturalGas`
+- `co2_price`: `input_data/input_co2_prices_2019_2030.csv`, column `Co2_EUR_per_tonne`
+- `gas_mc`: derived as `gas_fuel_cost + co2_price * gas_co2_t_per_mwh_th`
+- `temperature`: `input_data/input_temperature_2019_2030.csv`, column `DE`
+
+The default gas CO2 factor is configured as `fuel_costs.gas_co2_t_per_mwh_th = 0.20196`. If any mapping becomes unclear or should be replaced by a newer ParFUM pipeline output, update the config and regenerate diagnostics:
+
+```powershell
+python -B scripts/00_check_inputs.py
+python -B scripts/07_inspect_parfum_repository.py
+```
+
+After changing data mappings, must-run settings, or the gas-capacity adjustment, rerun scripts `01` to `04` before interpreting dispatch results. Full sensitivity outputs from an older data build should be treated as stale until `05 --full-run` has been rerun.
+
+The mapping table is saved to `results/diagnostics/parfum_default_mappings.csv`, and the broader inventory is saved to `results/diagnostics/input_inventory.csv`.
+
+Important availability convention: the raw outage-based ParFUM database file is treated as technical availability, not as final market-eligible gas capacity. ParFUM's own final thermal-availability input, `input_data/input_thermal_availability_2019_2030.csv`, is useful as a diagnostic benchmark, but it is not blindly mapped into the start-up-cost baseline. The baseline capacity adjustment is implemented explicitly inside `Startup_costs`.
+
+## Market-Eligible Gas Capacity
+
+Installed and technically available gas capacity is not the same as flexible capacity available to the day-ahead merit order. The installed gas fleet can include reserve units, industrial/autoproducer units, heat-led CHP, locally constrained capacity, and capacity that is technically present but not generally price-responsive in the wholesale market.
+
+The project therefore separates:
+
+```text
+gas_technical_avail = gas_installed_capacity * outage_based_availability
+gas_capacity_basis_mw = configured capacity basis for the start-up project
+gas_avail           = market-eligible gas capacity used by the start-up module
+```
+
+The gas capacity and outage logic is implemented inside `Startup_costs` in `src/startup_costs/data/gas_availability.py`. It can read saved outage-availability artifacts, build an outage-registered gas capacity from normalized ENTSO-E outage events, and fetch ENTSO-E `14.1.B Installed Capacity Per Production Unit` as an explicit unit-level capacity basis. The outage-registered concept is different from total installed capacity: it measures the capacity of gas units that actually appear in the outage-event data. The `14.1.B` concept measures the installed net capacity of reported production units and is useful because `16.1.A Actual Generation per Generation Unit` provides unit-level generation but does not reliably include installed capacity fields.
+
+The configured capacity basis is controlled in `config/config.yaml`:
+
+```yaml
+gas_availability:
+  enabled: true
+  capacity_basis: "saved_available_capacity"
+```
+
+Available capacity-basis options are:
+
+- `canonical_technical`: use `gas_installed_capacity * gas_availability_factor`
+- `saved_available_capacity`: use the saved absolute outage-based availability from the thermal-availability pipeline
+- `registered_available_capacity`: use capacity of outage-registered gas units net of reported outages, if normalized outage events are configured
+- `registered_capacity`: use the installed capacity of outage-registered gas units, if normalized outage events are configured
+- `production_unit_capacity`: use ENTSO-E `14.1.B` installed capacity per gas production unit
+- `production_unit_available_capacity`: use ENTSO-E `14.1.B` production-unit capacity net of registered outage unavailability, if outage events are available
+
+The default `capacity_adjustment` is implemented inside `Startup_costs`, not imported from ParFUM. It uses an empirical peak envelope of observed gas generation plus a configurable margin to cap the configured capacity basis:
+
+```yaml
+capacity_adjustment:
+  enabled: true
+  method: "empirical_peak_envelope"
+  groupby: "year_month"
+  peak_quantile: 0.995
+  margin_mw: 500.0
+```
+
+This is a deliberate working assumption. It addresses the empirical problem that a technically available gas-capacity series around the installed fleet can imply far more dispatchable capacity than is visible in historical wholesale-market generation. The likely reasons include reserve units, industrial/autoproducer plants, heat-led CHP, units outside normal day-ahead dispatch, and units that are technically installed but not generally available to the public market.
+
+The raw outage-based availability and the adjusted capacity are both saved in `canonical_dataset.csv`:
+
+- `gas_technical_avail`
+- `gas_outage_saved_installed_capacity`
+- `gas_outage_saved_available_capacity`
+- `gas_production_unit_capacity`
+- `gas_production_unit_available_capacity`
+- `gas_capacity_basis_mw`
+- `gas_capacity_basis_source`
+- `gas_market_capacity_cap_mw`
+- `gas_avail`
+- `gas_avail_adjustment_mw`
+- `gas_avail_adjustment_method`
+
+Diagnostics are written to `results/diagnostics/gas_capacity_adjustment_summary.csv`, `results/diagnostics/gas_availability_candidates_summary.csv`, and `results/diagnostics/gas_availability_source_comparison_2023_2025_summer.csv`. This design keeps the capacity question explicit instead of silently assuming all installed gas capacity is flexible market capacity.
+
+To fetch and inspect a small ENTSO-E gas outage and `14.1.B` production-unit capacity sample directly inside `Startup_costs`, run:
+
+```powershell
+python -B scripts/09_fetch_gas_outage_availability.py --smoke-test
+```
+
+This creates:
+
+- `data/external/entsoe_gas_outages_raw.csv`
+- `data/external/entsoe_gas_outages_normalized.csv`
+- `data/processed/gas_registered_availability.csv`
+- `data/external/entsoe_gas_production_unit_capacity_units.csv`
+- `data/processed/gas_production_unit_capacity.csv`
+- `results/diagnostics/gas_outage_api_fetch_report.csv`
+
+The empirical capacity cap should be treated as an estimable or sensitivity-tested object, not as a final truth. Future versions should compare this approach with plant-status information from administrative sources, reserve classifications, CHP/autoproducer flags, and plant-level availability or generation data.
+
+## Price Endogeneity Modes
+
+The selected price-endogeneity treatment is controlled by one config value:
+
+```yaml
+methodology:
+  price_endogeneity_mode: "baseline"
+```
+
+Available modes:
+
+- `baseline`: observed day-ahead prices are used directly. This is the exogenous-price benchmark.
+- `local_price_impact`: each synthetic gas class internalizes a local price impact,
+  `p_i,t(a) = p_t^base - rho_t q_i,t(a)`. For full load, `q_i,t(a)` is class capacity; for MSO, it is MSO capacity. This is a local approximation to price endogeneity, not a full equilibrium.
+- `fixed_point`: planned full endogenous-price extension. Aggregate simulated gas dispatch will be passed to ParFUM, market-clearing prices will be recomputed, and dispatch/prices will be iterated until convergence. This currently fails fast with a clear `NotImplementedError`.
+
+The distinction matters:
+
+- `local_price_impact` means each class internalizes the estimated marginal price effect of its own generation.
+- `fixed_point` means aggregate simulated gas dispatch affects the market model, prices update, and dispatch is recomputed until convergence.
+
+The current project implements `baseline` and `local_price_impact`. For `local_price_impact`, rho can be constant or loaded from a file. The future `parfum_perturbation` option is documented but not yet connected.
+
+## Coupling The Start-Up-Cost Module With ParFUM
+
+ParFUM does not explicitly model start-up costs. It is therefore not sufficient by itself for the intertemporal start-up-cost problem. This project introduces the start-up-cost mechanism outside ParFUM with the Bellman-inspired dispatch module.
+
+The direction of the coupling is:
+
+```text
+start-up-cost module -> dynamic gas state / online capacity -> ParFUM market clearing
+```
+
+not:
+
+```text
+ParFUM -> start-up-cost solution
+```
+
+The key economic idea is that start-up costs do not enter as marginal-cost mark-ups on every generated MWh. Instead, they affect which flexible gas capacity is online, offline, or held at minimum stable output. These dynamic gas states can then be passed to ParFUM as modified gas availability or fixed gas generation inputs.
+
+Coupling options prepared in `parfum_coupling`:
+
+- `price_impact_only`: use ParFUM later to estimate the local slope of residual demand / merit order.
+- `fixed_generation_override`: feed simulated gas generation from the start-up-cost module into ParFUM.
+- `dynamic_online_capacity`: feed online capacity and MSO generation into ParFUM, allowing ParFUM to clear remaining online headroom.
+
+The script:
+
+```powershell
+python -B scripts/06_prepare_parfum_coupling.py
+```
+
+creates:
+
+- `data/processed/parfum_gas_state_summary.csv`
+- `data/processed/parfum_gas_capacity_override.csv`
+- `data/processed/parfum_gas_generation_override.csv`
+- `results/diagnostics/parfum_coupling_report.md`
+
+For development:
+
+```powershell
+python -B scripts/06_prepare_parfum_coupling.py --smoke-test
+```
+
+Direct ParFUM execution is not attempted yet. The files and diagnostics are interface artifacts for a later safe ParFUM integration.
+
+## Development and Smoke Tests
+
+Use smoke tests while developing. Smoke mode uses a short summer week, 10 efficiency classes, and a three-point start-up cost grid so the workflow checks file loading, must-run handling, fleet construction, dispatch logic, metrics, outputs, plots, and diagnostics without running the full calibration.
+
+Recommended development command:
+
+```powershell
+python -B scripts/05_startup_cost_sensitivity.py --smoke-test
+```
+
+The sensitivity script can create missing smoke inputs automatically and writes smoke outputs with a `_smoke` suffix.
+
+Optional step-by-step smoke workflow:
+
+```powershell
+python -B scripts/01_build_dataset.py --smoke-test
+python -B scripts/02_estimate_must_run.py --smoke-test
+python -B scripts/03_build_synthetic_fleet.py --smoke-test
+python -B scripts/04_run_exogenous_price_dispatch.py --smoke-test
+python -B scripts/05_startup_cost_sensitivity.py --smoke-test
+python -B scripts/06_prepare_parfum_coupling.py --smoke-test
+```
+
+Only run the full sensitivity after the smoke test passes:
+
+```powershell
+python -B scripts/05_startup_cost_sensitivity.py --full-run
+```
+
+Without `--smoke-test` or `--full-run`, the sensitivity script refuses large production runs instead of starting them silently.
+
+## Key Outputs
+
+Processed data:
+
+- `data/processed/canonical_dataset.csv`
+- `data/processed/must_run.csv`
+- `data/processed/dispatch_input.csv`
+- `data/processed/flexible_generation_inputs.csv`
+- `data/processed/efficiency_classes.csv`
+- `data/processed/class_capacity.csv`
+- `data/processed/dispatch.csv`
+- `data/processed/dispatch_rule_diagnostics.csv`
+- `data/processed/dp_value_diagnostics.csv` when `dispatch.rule: "finite_horizon_dp"`
+- `data/processed/block_economics.csv` only when `dispatch.rule: "blockwise_heuristic"`
+- `data/processed/dispatch_comparison.csv`
+
+The dispatch and comparison outputs include dynamic gas-state variables prepared for later ParFUM coupling:
+
+- `gas_mso_generation_MW`
+- `gas_online_headroom_MW`
+- `gas_newly_started_capacity_MW`
+- `gas_remaining_online_capacity_MW`
+- `gas_offline_capacity_MW`
+- `gas_dispatchable_capacity_MW`
+
+Tables:
+
+- `results/tables/dispatch_quantity_metrics.csv`
+- `results/tables/dispatch_comparison_2023_2025_summer.csv`
+- `results/tables/dispatch_balance_summary.csv`
+- `results/tables/startup_cost_sensitivity_2023_2025_summer_<price_mode>_<dispatch_rule>.csv`
+- `results/tables/best_startup_cost_parameters_2023_2025_summer_<price_mode>_<dispatch_rule>.csv`
+
+Diagnostics:
+
+- `results/diagnostics/baseline_sample_diagnostics.csv`
+- `results/diagnostics/gas_capacity_adjustment_summary.csv`
+- `results/diagnostics/gas_availability_source_comparison_2023_2025_summer.csv`
+- `results/diagnostics/state_shares_by_class.csv`
+- `results/diagnostics/dispatch_transition_diagnostics.csv`
+- `results/diagnostics/input_inventory.csv`
+- `results/diagnostics/parfum_inventory.md`
+- `results/diagnostics/parfum_coupling_report.md`
+
+Figures:
+
+- observed vs simulated flexible gas generation
+- observed vs simulated total gas generation
+- start-up cost sensitivity
+- state-share plot by efficiency class
+- state heatmap for a selected summer week
+- price and marginal-cost thresholds for selected classes
+
+## Current Limitations
+
+- no endogenous price feedback yet
+- no plant-level dispatch yet
+- no endogenous expectations yet
+- no ramping constraints yet
+- no minimum up/down time constraints yet
+- one uniform start-up cost parameter only
+- the rolling-horizon rules use realized future prices as forecast proxies in the current exogenous-price data run; a true forecast model is not implemented yet
+- the finite-horizon DP uses the full realized future sample path and is an ex-post perfect-foresight benchmark
+- the market-eligible gas-capacity adjustment is currently empirical and must be validated against plant-status and reserve data
+
+## Planned Next Steps
+
+- integrate the ParFUM fundamental model for price feedback
+- use plant-level generation and availability data
+- include additional moments such as starts and cycle lengths
+- test alternative efficiency distributions
+- estimate fuel-dependent or technology-dependent start-up costs
+- replace realized-price forecast proxies with explicit price or margin forecasts in `rolling_horizon_dp`
+
+The ParFUM repository is treated as read-only. This project saves intermediate files under `data/` and results under `results/` in `Startup_costs`.
