@@ -19,6 +19,7 @@ class ProjectPaths:
     data_external: Path
     results_figures: Path
     results_tables: Path
+    results_reports: Path
     results_logs: Path
     results_diagnostics: Path
 
@@ -46,6 +47,7 @@ def get_project_paths(config: dict[str, Any]) -> ProjectPaths:
         data_external=project_root / "data" / "external",
         results_figures=project_root / "results" / "figures",
         results_tables=project_root / "results" / "tables",
+        results_reports=project_root / "results" / "reports",
         results_logs=project_root / "results" / "logs",
         results_diagnostics=project_root / "results" / "diagnostics",
     )
@@ -60,6 +62,7 @@ def ensure_project_directories(paths: ProjectPaths) -> None:
         paths.data_external,
         paths.results_figures,
         paths.results_tables,
+        paths.results_reports,
         paths.results_logs,
         paths.results_diagnostics,
     ]:
@@ -70,4 +73,3 @@ def require_existing_path(path: Path, description: str) -> None:
     """Raise a clear error if a required path does not exist."""
     if not path.exists():
         raise FileNotFoundError(f"{description} does not exist: {path}")
-

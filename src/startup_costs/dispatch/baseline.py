@@ -150,6 +150,8 @@ def build_dispatch_comparison(
         "gas_full_generation_MW",
         "gas_online_headroom_MW",
         "gas_dispatchable_capacity_MW",
+        "forecast_horizon_complete",
+        "used_for_calibration_objective",
         "observed_gas_generation",
         "observed_flexible_gas_generation",
         "available_gas_capacity",
@@ -176,7 +178,11 @@ def _aggregate_dispatch_state_outputs(dispatch: pd.DataFrame) -> pd.DataFrame:
         "gas_dispatchable_capacity_MW",
     ]
     if set(direct_columns).issubset(reset.columns):
-        return reset.groupby("DateTime")[direct_columns].sum()
+        aggregate = reset.groupby("DateTime")[direct_columns].sum()
+        for column in ["forecast_horizon_complete", "used_for_calibration_objective"]:
+            if column in reset.columns:
+                aggregate[column] = reset.groupby("DateTime")[column].all().astype(bool)
+        return aggregate
 
     capacity = reset["class_capacity"] if "class_capacity" in reset else reset["capacity_mw"]
     mso_capacity = reset["mso_capacity"] if "mso_capacity" in reset else reset["mso_capacity_mw"]
@@ -202,4 +208,8 @@ def _aggregate_dispatch_state_outputs(dispatch: pd.DataFrame) -> pd.DataFrame:
             "gas_dispatchable_capacity_MW": capacity.where(dispatchable, 0.0),
         }
     )
-    return aggregate.groupby("DateTime").sum()
+    result = aggregate.groupby("DateTime").sum()
+    for column in ["forecast_horizon_complete", "used_for_calibration_objective"]:
+        if column in reset.columns:
+            result[column] = reset.groupby("DateTime")[column].all().astype(bool)
+    return result

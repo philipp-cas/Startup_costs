@@ -35,7 +35,7 @@ parfum_default_sources:
   price_col: "DE_LU"
   generation_file: "input_prep/historical_data/historical_data_generation_by_production_type_2019_2025.xlsx"
   generation_col: "Fossil Gas_Actual"
-  availability_factor_file: "database/historical_thermal_avail_DE_2019_2025.csv"
+  availability_factor_file: "input_data/input_thermal_availability_2019_2030.csv"
   availability_factor_col: "Fossil Gas_DE_LU"
   installed_capacity_file: "input_data/input_installed_capacity_2019_2030.csv"
   installed_capacity_col: "Fossil Gas_DE_LU"
@@ -79,7 +79,7 @@ gas_availability:
   enabled: true
   production_type: "Fossil Gas"
   map_code: "DE_LU"
-  capacity_basis: "saved_available_capacity"
+  capacity_basis: "registered_available_capacity"
   # options:
   #   canonical_technical
   #   saved_available_capacity
@@ -171,11 +171,11 @@ parfum_coupling:
 development:
   smoke_test:
     enabled: false
-    start_date: "2024-06-03"
-    end_date: "2024-06-09"
-    n_classes: 10
-    forecast_horizon_hours: 12
-    startup_cost_grid: [0, 200, 500]
+    start_date: "2024-06-01"
+    end_date: "2024-06-30"
+    n_classes: 20
+    forecast_horizon_hours: 24
+    startup_cost_grid: [0, 100, 200, 350, 500]
 
 must_run:
   preferred_method: "quantile_regression"
@@ -200,7 +200,7 @@ must_run:
 
 fleet:
   n_classes: 100
-  eta_min: 0.40
+  eta_min: 0.33333333
   eta_max: 0.60
   delta_eta_mso: 0.06
   mso_frac: 0.30

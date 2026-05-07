@@ -25,11 +25,17 @@ Main assumptions:
 - observed gas generation is decomposed into must-run and flexible generation
 - flexible gas capacity is available gas capacity net of must-run
 - the flexible fleet is split equally across 100 synthetic efficiency classes
-- full-load efficiencies are uniformly spaced from 40% to 60%
+- full-load efficiencies are uniformly spaced from 33.333333% to 60%
 - minimum-load output is 30% of flexible class capacity
 - minimum-load efficiency is 6 percentage points below full-load efficiency
 - one uniform start-up cost parameter is used for all classes
 - the default empirical dispatch rule is `rolling_horizon_dp`
+
+This baseline is Stage 1 of the project: historical ex-post calibration and
+validation of the rolling 24-hour start-up-cost rule using observed prices.
+It does not yet solve price endogeneity and it does not run ParFUM. The output
+is a calibrated rule and one uniform `startup_cost_per_mw`, not a fixed
+historical gas-state path for later ParFUM runs.
 
 The core decomposition is:
 
@@ -96,6 +102,9 @@ Default rolling-horizon DP:
 - terminal value at the end of the rolling window is currently zero
 - only the first action from the optimal `H`-hour policy is implemented in the realized path
 - `H`, the discount factor, terminal value, initial state, and incomplete-horizon handling are configured in `dispatch`
+- if `drop_last_incomplete_horizon` is true, final hours without a complete
+  `H`-hour look-ahead are excluded from calibration metrics while remaining in
+  dispatch diagnostics
 
 For a previously offline class inside the rolling DP, the first-period value comparison is:
 
@@ -114,6 +123,12 @@ value_FULL_from_ON = pi_full + discounted continuation value online
 ```
 
 A previously offline class is therefore activated only if the optimal path over the forecast horizon justifies paying the start-up cost. This is the current empirical interpretation of the estimated start-up-cost parameter.
+
+Historical gas-state time series such as online capacity, offline capacity,
+MSO generation, headroom, starts, and shutdowns are Stage 1 diagnostics. They
+are not later copied into ParFUM. In a later coupling step, only the calibrated
+rule and parameter values should be transferred; dynamic states must be
+recomputed recursively inside the fundamental-model workflow.
 
 Rolling start-up heuristic:
 
@@ -223,7 +238,7 @@ Current default mappings:
 
 - `da_price`: `input_data/input_da_prices_2019_2025.csv`, column `DE_LU`
 - `gas_act`: `input_prep/historical_data/historical_data_generation_by_production_type_2019_2025.xlsx`, column `Fossil Gas_Actual`
-- `gas_availability_factor`: `database/historical_thermal_avail_DE_2019_2025.csv`, column `Fossil Gas_DE_LU`
+- `gas_availability_factor`: `input_data/input_thermal_availability_2019_2030.csv`, column `Fossil Gas_DE_LU`
 - `gas_installed_capacity`: `input_data/input_installed_capacity_2019_2030.csv`, column `Fossil Gas_DE_LU`
 - `gas_technical_avail`: derived as `gas_availability_factor * gas_installed_capacity`
 - `gas_avail`: market-eligible gas capacity after the `capacity_adjustment` step inside `Startup_costs`
@@ -243,7 +258,7 @@ After changing data mappings, must-run settings, or the gas-capacity adjustment,
 
 The mapping table is saved to `results/diagnostics/parfum_default_mappings.csv`, and the broader inventory is saved to `results/diagnostics/input_inventory.csv`.
 
-Important availability convention: the raw outage-based ParFUM database file is treated as technical availability, not as final market-eligible gas capacity. ParFUM's own final thermal-availability input, `input_data/input_thermal_availability_2019_2030.csv`, is useful as a diagnostic benchmark, but it is not blindly mapped into the start-up-cost baseline. The baseline capacity adjustment is implemented explicitly inside `Startup_costs`.
+Important availability convention: the ParFUM thermal-availability input is treated as a technical-availability benchmark, not as final market-eligible gas capacity. The Stage 1 baseline now uses `registered_available_capacity` as the configured gas-capacity basis: capacity of outage-registered gas units net of reported outages. The baseline capacity adjustment is implemented explicitly inside `Startup_costs`.
 
 ## Market-Eligible Gas Capacity
 
@@ -264,7 +279,7 @@ The configured capacity basis is controlled in `config/config.yaml`:
 ```yaml
 gas_availability:
   enabled: true
-  capacity_basis: "saved_available_capacity"
+  capacity_basis: "registered_available_capacity"
 ```
 
 Available capacity-basis options are:
@@ -401,6 +416,9 @@ python -B scripts/05_startup_cost_sensitivity.py --smoke-test
 ```
 
 The sensitivity script can create missing smoke inputs automatically and writes smoke outputs with a `_smoke` suffix.
+It also writes a Stage 1 smoke package under `results/tables/stage1_calibration/smoke/`,
+`results/figures/stage1_calibration/smoke/`, and
+`results/reports/stage1_calibration_report_smoke.md`.
 
 Optional step-by-step smoke workflow:
 
@@ -420,6 +438,8 @@ python -B scripts/05_startup_cost_sensitivity.py --full-run
 ```
 
 Without `--smoke-test` or `--full-run`, the sensitivity script refuses large production runs instead of starting them silently.
+The full Stage 1 report is written to
+`results/reports/stage1_calibration_report.md`.
 
 ## Key Outputs
 
@@ -453,6 +473,10 @@ Tables:
 - `results/tables/dispatch_balance_summary.csv`
 - `results/tables/startup_cost_sensitivity_2023_2025_summer_<price_mode>_<dispatch_rule>.csv`
 - `results/tables/best_startup_cost_parameters_2023_2025_summer_<price_mode>_<dispatch_rule>.csv`
+- `results/tables/stage1_calibration/startup_cost_sensitivity.csv`
+- `results/tables/stage1_calibration/best_startup_cost_parameters.csv`
+- `results/tables/stage1_calibration/best_dispatch_summary.csv`
+- `results/tables/stage1_calibration/state_transition_summary.csv`
 
 Diagnostics:
 
@@ -473,6 +497,15 @@ Figures:
 - state-share plot by efficiency class
 - state heatmap for a selected summer week
 - price and marginal-cost thresholds for selected classes
+- Stage 1 objective curve, representative week, scatter, residuals, state shares, starts/shutdowns, and capacity-basis diagnostics under `results/figures/stage1_calibration/`
+
+Metric convention:
+
+- `under_MWh` is the MWh by which the model underestimates observed flexible
+  generation: `max(observed - simulated, 0)`.
+- `over_MWh` is the MWh by which the model overestimates observed flexible
+  generation: `max(simulated - observed, 0)`.
+- `total_abs_MWh = under_MWh + over_MWh`.
 
 ## Current Limitations
 

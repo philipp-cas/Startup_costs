@@ -9,7 +9,12 @@ from startup_costs.utils.time import infer_step_hours
 
 
 def generation_error_metrics(observed: pd.Series, simulated: pd.Series) -> dict[str, float]:
-    """Compute generation mismatch metrics between observed and simulated series."""
+    """Compute generation mismatch metrics between observed and simulated series.
+
+    `under_MWh` is the energy volume by which the model underestimates observed
+    generation. `over_MWh` is the energy volume by which the model overestimates
+    observed generation. Their sum is the absolute MWh mismatch.
+    """
     aligned = pd.concat({"observed": observed, "simulated": simulated}, axis=1).dropna()
     if aligned.empty:
         raise ValueError("No overlapping non-missing observations for mismatch metrics.")
@@ -21,8 +26,8 @@ def generation_error_metrics(observed: pd.Series, simulated: pd.Series) -> dict[
     rmse = float(np.sqrt(error.pow(2).mean()))
     mae = float(abs_error.mean())
     mean_observed = float(aligned["observed"].mean())
-    over_mwh = float((aligned["observed"] - aligned["simulated"]).clip(lower=0).sum() * dt_h)
-    under_mwh = float((aligned["simulated"] - aligned["observed"]).clip(lower=0).sum() * dt_h)
+    under_mwh = float((aligned["observed"] - aligned["simulated"]).clip(lower=0).sum() * dt_h)
+    over_mwh = float((aligned["simulated"] - aligned["observed"]).clip(lower=0).sum() * dt_h)
 
     return {
         "SSE": sse,

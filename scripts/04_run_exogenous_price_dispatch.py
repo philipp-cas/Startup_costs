@@ -99,11 +99,12 @@ def main() -> None:
     )
 
     balance = build_hourly_balance(dispatch)
+    metric_comparison = _comparison_for_metrics(comparison, dispatch_config)
     flexible_metrics = pd.DataFrame(
-        [generation_error_metrics(comparison["observed_flexible_gas_generation"], comparison["simulated_flexible_gas_generation"])]
+        [generation_error_metrics(metric_comparison["observed_flexible_gas_generation"], metric_comparison["simulated_flexible_gas_generation"])]
     )
     total_metrics = pd.DataFrame(
-        [generation_error_metrics(comparison["observed_gas_generation"], comparison["simulated_total_gas_generation"])]
+        [generation_error_metrics(metric_comparison["observed_gas_generation"], metric_comparison["simulated_total_gas_generation"])]
     )
     flexible_metrics.insert(0, "comparison", "flexible_generation")
     total_metrics.insert(0, "comparison", "total_gas_generation")
@@ -113,8 +114,14 @@ def main() -> None:
     rule_diagnostics.to_csv(processed_csv(paths, "dispatch_rule_diagnostics", args.smoke_test), index=False)
     if dispatch_config.get("rule", "rolling_horizon_dp") == "finite_horizon_dp":
         rule_diagnostics.to_csv(processed_csv(paths, "dp_value_diagnostics", args.smoke_test), index=False)
+    block_economics_path = processed_csv(paths, "block_economics", args.smoke_test)
     if dispatch_config.get("rule") == "blockwise_heuristic":
-        rule_diagnostics.to_csv(processed_csv(paths, "block_economics", args.smoke_test), index=False)
+        rule_diagnostics.to_csv(block_economics_path, index=False)
+    elif block_economics_path.exists():
+        try:
+            block_economics_path.unlink()
+        except PermissionError:
+            logger.warning("Could not remove stale non-blockwise diagnostics file: %s", block_economics_path)
     comparison.to_csv(processed_csv(paths, "dispatch_comparison", args.smoke_test), index_label="DateTime")
     comparison_table_name = "dispatch_comparison_2023_2025_summer_smoke" if args.smoke_test else "dispatch_comparison_2023_2025_summer"
     comparison.to_csv(table_csv(paths, comparison_table_name, False), index_label="DateTime")
@@ -180,6 +187,13 @@ def main() -> None:
     plot_hours_share(dispatch, figure_path(paths, "dispatch_state_shares", args.smoke_test))
     if not rule_diagnostics.empty and {"loss_integral_eur", "startup_total_eur", "decision"}.issubset(rule_diagnostics.columns):
         plot_block_economics(rule_diagnostics, figure_path(paths, "block_economics", args.smoke_test))
+    else:
+        stale_block_plot = figure_path(paths, "block_economics", args.smoke_test)
+        if stale_block_plot.exists():
+            try:
+                stale_block_plot.unlink()
+            except PermissionError:
+                logger.warning("Could not remove stale non-blockwise diagnostics figure: %s", stale_block_plot)
 
     selected = efficiency_classes.sort_values("eta_full").iloc[[0, len(efficiency_classes) // 2, -1]]
     threshold_frames = {}
@@ -193,6 +207,19 @@ def main() -> None:
         figure_path(paths, "price_and_thresholds_selected_classes", args.smoke_test),
     )
     logger.info("Saved exogenous-price baseline dispatch for %s observations.", len(comparison))
+
+
+def _comparison_for_metrics(comparison: pd.DataFrame, dispatch_config: dict) -> pd.DataFrame:
+    """Drop final incomplete rolling-horizon hours from reported fit metrics."""
+    rule = dispatch_config.get("rule", "rolling_horizon_dp")
+    drop_incomplete = bool(dispatch_config.get("drop_last_incomplete_horizon", True))
+    if (
+        rule in {"rolling_horizon_dp", "rolling_startup_heuristic"}
+        and drop_incomplete
+        and "used_for_calibration_objective" in comparison.columns
+    ):
+        return comparison[comparison["used_for_calibration_objective"].fillna(True).astype(bool)]
+    return comparison
 
 
 if __name__ == "__main__":

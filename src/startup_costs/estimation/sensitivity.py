@@ -270,7 +270,17 @@ def _run_dispatch_sensitivity_by_simulation(
             raise ValueError(f"Unsupported dispatch_rule for simulation sensitivity: {dispatch_rule}")
 
         simulated = dispatch["power_mw"].groupby(level="DateTime").sum().rename("simulated_flexible_generation")
-        metrics = generation_error_metrics(observed_flexible_generation, simulated)
+        metric_index = _calibration_metric_index(
+            dispatch=dispatch,
+            observed=observed_flexible_generation,
+            simulated=simulated,
+            dispatch_rule=dispatch_rule,
+            drop_last_incomplete_horizon=drop_last_incomplete_horizon,
+        )
+        metrics = generation_error_metrics(
+            observed_flexible_generation.reindex(metric_index),
+            simulated.reindex(metric_index),
+        )
         _drop_metric_aliases(metrics)
         metrics["startup_cost_per_mw"] = startup_cost
         metrics["price_endogeneity_mode"] = price_mode
@@ -278,7 +288,24 @@ def _run_dispatch_sensitivity_by_simulation(
         metrics["rho_mode"] = rho_mode
         metrics["rho_constant"] = rho_constant
         metrics["use_own_quantity_impact"] = use_own_quantity_impact
+        metrics["n_metric_hours"] = int(len(metric_index))
+        metrics["n_hours_excluded_incomplete_horizon"] = int(
+            len(observed_flexible_generation.index.intersection(simulated.index)) - len(metric_index)
+        )
         metrics["total_starts"] = int(dispatch["startup"].fillna(False).astype(bool).sum()) if "startup" in dispatch else 0
+        metrics["total_shutdowns"] = int(dispatch["shutdown"].fillna(False).astype(bool).sum()) if "shutdown" in dispatch else 0
+        state_shares = dispatch["state"].value_counts(normalize=True)
+        metrics["OFF_share"] = float(state_shares.get("OFF", 0.0))
+        metrics["ON_MSO_share"] = float(state_shares.get("ON_MSO", 0.0))
+        metrics["ON_FULL_share"] = float(state_shares.get("ON_FULL", 0.0))
+        for source_column, metric_name in [
+            ("gas_online_capacity_MW", "avg_online_capacity_MW"),
+            ("gas_offline_capacity_MW", "avg_offline_capacity_MW"),
+            ("gas_mso_generation_MW", "avg_mso_generation_MW"),
+            ("gas_full_generation_MW", "avg_full_generation_MW"),
+        ]:
+            if source_column in dispatch.columns:
+                metrics[metric_name] = float(dispatch[source_column].groupby(level="DateTime").sum().mean())
         metrics["on_mso_with_negative_current_profit"] = int(
             ((dispatch["state"] == "ON_MSO") & (dispatch.get("pi_mso_eur", 0) < 0)).sum()
         )
@@ -308,6 +335,14 @@ def _run_dispatch_sensitivity_by_simulation(
         "under_MWh",
         "total_abs_MWh",
         "total_starts",
+        "total_shutdowns",
+        "OFF_share",
+        "ON_MSO_share",
+        "ON_FULL_share",
+        "avg_online_capacity_MW",
+        "avg_offline_capacity_MW",
+        "avg_mso_generation_MW",
+        "avg_full_generation_MW",
         "classes_with_starts",
         "on_mso_with_negative_current_profit",
         "hours_class_pairs_differs_from_static_merit_order",
@@ -323,6 +358,33 @@ def _run_dispatch_sensitivity_by_simulation(
     return result
 
 
+def _calibration_metric_index(
+    dispatch: pd.DataFrame,
+    observed: pd.Series,
+    simulated: pd.Series,
+    dispatch_rule: str,
+    drop_last_incomplete_horizon: bool,
+) -> pd.DatetimeIndex:
+    """Return timestamps used for calibration metrics.
+
+    For rolling-horizon rules, `drop_last_incomplete_horizon=True` means the
+    final hours without a complete H-hour look-ahead are excluded from the
+    objective. Dispatch is still simulated for those hours so diagnostics remain
+    inspectable.
+    """
+    index = observed.index.intersection(simulated.index).sort_values()
+    if (
+        dispatch_rule not in {"rolling_horizon_dp", "rolling_startup_heuristic"}
+        or not drop_last_incomplete_horizon
+        or "used_for_calibration_objective" not in dispatch.columns
+    ):
+        return pd.DatetimeIndex(index)
+
+    usable = dispatch["used_for_calibration_objective"].groupby(level="DateTime").all()
+    usable_index = usable.index[usable.to_numpy(dtype=bool)]
+    return pd.DatetimeIndex(index.intersection(usable_index).sort_values())
+
+
 def _drop_metric_aliases(metrics: dict[str, float]) -> None:
     """Remove lowercase duplicate aliases from sensitivity CSV outputs."""
     for key in ["generation_mae", "generation_rmse", "over_mwh", "under_mwh", "total_abs_mwh"]:
@@ -331,7 +393,7 @@ def _drop_metric_aliases(metrics: dict[str, float]) -> None:
 
 def select_best_startup_costs(sensitivity: pd.DataFrame, primary_objective: str = "rmse") -> pd.DataFrame:
     """Select best grid values by the primary objective and diagnostic metrics."""
-    required = {"startup_cost_per_mw", "RMSE", "SSE", "MAE", "total_abs_MWh"}
+    required = {"startup_cost_per_mw", "RMSE", "nrmse", "SSE", "MAE", "total_abs_MWh"}
     missing = required.difference(sensitivity.columns)
     if missing:
         raise KeyError(f"sensitivity table missing columns: {sorted(missing)}")
@@ -343,7 +405,7 @@ def select_best_startup_costs(sensitivity: pd.DataFrame, primary_objective: str 
     primary["selection_metric"] = f"best_primary_{primary_objective}"
     primary["primary_objective"] = primary_objective
     rows.append(primary)
-    for metric in ["RMSE", "SSE", "MAE", "total_abs_MWh"]:
+    for metric in ["RMSE", "nrmse", "SSE", "MAE", "total_abs_MWh"]:
         row = sensitivity.loc[sensitivity[metric].idxmin()].copy()
         row["selection_metric"] = metric
         row["primary_objective"] = primary_objective

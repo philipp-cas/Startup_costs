@@ -70,6 +70,18 @@ def add_gas_availability_candidates(
         )
         result = result.join(registered, how="left")
         sources_used.append("outage_events_file")
+    else:
+        registered_path_value = gas_config.get("registered_availability_file") or gas_config.get("api", {}).get(
+            "output_registered_availability_file"
+        )
+        if registered_path_value:
+            registered_path = resolve_project_or_parfum_path(registered_path_value, config)
+            if registered_path.exists():
+                registered = load_registered_availability_outputs(registered_path, target_index)
+                result = result.join(registered, how="left")
+                sources_used.append("registered_availability_file")
+            elif gas_config.get("capacity_basis") in {"registered_available_capacity", "registered_capacity"}:
+                LOGGER.warning("Configured registered gas availability file is missing: %s", registered_path)
 
     production_unit_file = gas_config.get("production_unit_capacity_file")
     if production_unit_file:
@@ -211,6 +223,27 @@ def build_registered_gas_availability_from_events(
         result["gas_outage_registered_available_capacity"] / result["gas_outage_registered_capacity"]
     ).replace([np.inf, -np.inf], np.nan)
     return result
+
+
+def load_registered_availability_outputs(path: Path, target_index: pd.DatetimeIndex) -> pd.DataFrame:
+    """Load a saved registered gas availability time series.
+
+    This lets the canonical dataset use the registered outage available capacity
+    that was fetched and normalized inside `Startup_costs` without rerunning the
+    ENTSO-E API request every time the dataset is rebuilt.
+    """
+    frame = pd.read_csv(path, parse_dates=["DateTime"])
+    frame = frame.set_index("DateTime").sort_index()
+    columns = [
+        "gas_outage_registered_capacity",
+        "gas_outage_registered_unavailable_capacity",
+        "gas_outage_registered_available_capacity",
+        "gas_outage_registered_availability_factor",
+    ]
+    existing = [column for column in columns if column in frame.columns]
+    if not existing:
+        raise KeyError(f"{path} does not contain registered gas availability columns.")
+    return frame[existing].reindex(target_index).ffill().bfill()
 
 
 def choose_capacity_basis(df: pd.DataFrame, gas_config: dict[str, Any]) -> pd.Series:

@@ -27,6 +27,7 @@ from startup_costs.fundamental.price_modes import fail_if_fixed_point_selected, 
 from startup_costs.logging_utils import setup_logging
 from startup_costs.must_run.weekly_minimum import compute_weekly_minimum_must_run
 from startup_costs.paths import ensure_project_directories, get_project_paths
+from startup_costs.stage1_reporting import write_stage1_calibration_outputs
 
 
 def main() -> None:
@@ -117,6 +118,26 @@ def main() -> None:
     )
     if rho is not None:
         rho.to_frame().to_csv(processed_csv(paths, f"rho_series_{price_mode}", args.smoke_test), index_label="DateTime")
+    stage1_outputs = write_stage1_calibration_outputs(
+        config=config,
+        paths=paths,
+        sensitivity=sensitivity,
+        best_parameters=best,
+        dataset_sample=dataset_sample,
+        must_run=must_run_sample,
+        flexible_inputs=flexible_inputs,
+        class_capacity=filtered_capacity,
+        efficiency_classes=efficiency_classes,
+        price_mode=price_mode,
+        dispatch_rule=dispatch_rule,
+        smoke_test=args.smoke_test,
+        rho=rho,
+        rho_mode=local_config.get("mode") if price_mode == "local_price_impact" else None,
+        rho_constant=local_config.get("rho_constant") if price_mode == "local_price_impact" else None,
+        use_own_quantity_impact=local_config.get("use_own_quantity_impact", True),
+        price_floor=local_config.get("price_floor"),
+        price_cap=local_config.get("price_cap"),
+    )
     diagnostics = pd.DataFrame(
         [
             {
@@ -139,6 +160,7 @@ def main() -> None:
         index=False,
     )
     logger.info("Best start-up costs:\n%s", best[["selection_metric", "startup_cost_per_mw"]].to_string(index=False))
+    logger.info("Stage 1 report: %s", stage1_outputs["stage1_report"])
 
 def _ensure_smoke_inputs(config: dict, paths, logger) -> None:
     """Create smoke-test prerequisite files if they are missing."""
@@ -168,41 +190,40 @@ def _ensure_smoke_inputs(config: dict, paths, logger) -> None:
     else:
         must_run = pd.read_csv(must_run_path, parse_dates=["DateTime"]).set_index("DateTime")
 
-    if not classes_path.exists() or not capacity_path.exists() or not dispatch_input_path.exists():
-        logger.info("Smoke fleet files missing; building efficiency classes and class capacity.")
-        fleet = config["fleet"]
-        dispatch = config["dispatch"]
-        efficiency_classes = build_efficiency_classes(
-            n_classes=fleet.get("n_classes", 10),
-            eta_min=fleet.get("eta_min", 0.40),
-            eta_max=fleet.get("eta_max", 0.60),
-            delta_eta_mso=fleet.get("delta_eta_mso", 0.06),
-        )
-        flexible_inputs = build_flexible_generation_inputs(
-            dataset,
-            observed_generation_col=dispatch.get("observed_generation_col", "gas_act"),
-            availability_col=dispatch.get("availability_col", "gas_avail"),
-            must_run=must_run["must_run_preferred"],
-        )
-        dataset_with_dispatch_inputs = dataset.copy()
-        for column in [
-            "observed_gas_generation",
-            "available_gas_capacity",
-            "estimated_must_run_generation",
-            "observed_flexible_gas_generation",
-            "flexible_available_gas_capacity",
-        ]:
-            dataset_with_dispatch_inputs[column] = flexible_inputs[column]
-        dataset_with_dispatch_inputs.to_csv(canonical_path, index_label="DateTime")
-        class_capacity = allocate_flexible_capacity_to_classes(
-            flexible_inputs["flexible_available_gas_capacity"],
-            efficiency_classes,
-            mso_frac=fleet.get("mso_frac", 0.30),
-        )
-        efficiency_classes.to_csv(classes_path, index=False)
-        class_capacity.to_csv(capacity_path)
-        flexible_inputs.to_csv(processed_csv(paths, "dispatch_input", True), index_label="DateTime")
-        flexible_inputs.to_csv(processed_csv(paths, "flexible_generation_inputs", True), index_label="DateTime")
+    logger.info("Building smoke efficiency classes and class capacity from current config.")
+    fleet = config["fleet"]
+    dispatch = config["dispatch"]
+    efficiency_classes = build_efficiency_classes(
+        n_classes=fleet.get("n_classes", 10),
+        eta_min=fleet.get("eta_min", 0.33333333),
+        eta_max=fleet.get("eta_max", 0.60),
+        delta_eta_mso=fleet.get("delta_eta_mso", 0.06),
+    )
+    flexible_inputs = build_flexible_generation_inputs(
+        dataset,
+        observed_generation_col=dispatch.get("observed_generation_col", "gas_act"),
+        availability_col=dispatch.get("availability_col", "gas_avail"),
+        must_run=must_run["must_run_preferred"],
+    )
+    dataset_with_dispatch_inputs = dataset.copy()
+    for column in [
+        "observed_gas_generation",
+        "available_gas_capacity",
+        "estimated_must_run_generation",
+        "observed_flexible_gas_generation",
+        "flexible_available_gas_capacity",
+    ]:
+        dataset_with_dispatch_inputs[column] = flexible_inputs[column]
+    dataset_with_dispatch_inputs.to_csv(canonical_path, index_label="DateTime")
+    class_capacity = allocate_flexible_capacity_to_classes(
+        flexible_inputs["flexible_available_gas_capacity"],
+        efficiency_classes,
+        mso_frac=fleet.get("mso_frac", 0.30),
+    )
+    efficiency_classes.to_csv(classes_path, index=False)
+    class_capacity.to_csv(capacity_path)
+    flexible_inputs.to_csv(processed_csv(paths, "dispatch_input", True), index_label="DateTime")
+    flexible_inputs.to_csv(processed_csv(paths, "flexible_generation_inputs", True), index_label="DateTime")
 
 
 if __name__ == "__main__":

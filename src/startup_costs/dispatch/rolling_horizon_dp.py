@@ -177,6 +177,7 @@ def run_rolling_horizon_dp_dispatch(
                     "forecast_horizon_hours": forecast_horizon_hours,
                     "forecast_horizon_steps": path["forecast_horizon_steps"].to_numpy(),
                     "forecast_horizon_complete": path["forecast_horizon_complete"].to_numpy(),
+                    "used_for_calibration_objective": path["used_for_calibration_objective"].to_numpy(),
                     "discount_factor": discount_factor,
                     "terminal_value": terminal_value,
                     "drop_last_incomplete_horizon": drop_last_incomplete_horizon,
@@ -209,6 +210,7 @@ def run_rolling_horizon_dp_dispatch(
                 "n_starts": int(path["startup"].sum()),
                 "n_shutdowns": int(path["shutdown"].sum()),
                 "n_incomplete_horizon_hours": int((~path["forecast_horizon_complete"]).sum()),
+                "n_hours_excluded_from_calibration_objective": int((~path["used_for_calibration_objective"]).sum()),
                 "n_on_mso_with_negative_current_profit": int(((path["state"] == ON_MSO) & (pi_mso < 0)).sum()),
                 "n_hours_differs_from_static_merit_order": int(path["differs_from_static_merit_order"].sum()),
             }
@@ -359,7 +361,10 @@ def _simulate_rolling_dp_path(
         value_prev_online.append(float(window["value_from_on"]))
         chosen_values.append(float(window["value_from_on"] if previous_states[-1] == 1 else window["value_from_off"]))
         horizon_lengths.append(end - t)
-        horizon_complete.append(complete or not drop_last_incomplete_horizon)
+        horizon_complete.append(complete)
+    used_for_calibration = [
+        bool(complete) or not drop_last_incomplete_horizon for complete in horizon_complete
+    ]
 
     return pd.DataFrame(
         {
@@ -375,6 +380,7 @@ def _simulate_rolling_dp_path(
             "chosen_action_value": chosen_values,
             "forecast_horizon_steps": horizon_lengths,
             "forecast_horizon_complete": horizon_complete,
+            "used_for_calibration_objective": used_for_calibration,
         },
         index=index,
     )

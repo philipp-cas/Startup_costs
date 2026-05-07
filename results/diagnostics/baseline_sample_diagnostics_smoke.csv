@@ -19,6 +19,8 @@ share_missing_gas_mso_generation_MW,0.0
 share_missing_gas_full_generation_MW,0.0
 share_missing_gas_online_headroom_MW,0.0
 share_missing_gas_dispatchable_capacity_MW,0.0
+share_missing_forecast_horizon_complete,0.0
+share_missing_used_for_calibration_objective,0.0
 share_missing_observed_gas_generation,0.0
 share_missing_observed_flexible_gas_generation,0.0
 share_missing_available_gas_capacity,0.0

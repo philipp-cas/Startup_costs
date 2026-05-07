@@ -1,5 +1,5 @@
 metric,value
-total_starts,19
-on_mso_with_negative_current_profit,146
-hours_class_pairs_differs_from_static_merit_order,366
-classes_with_at_least_one_start,10
+total_starts,14
+on_mso_with_negative_current_profit,100
+hours_class_pairs_differs_from_static_merit_order,313
+classes_with_at_least_one_start,7

@@ -25,10 +25,12 @@ def main() -> None:
     comparison = build_comparison_frame(config, paths)
     output_csv = paths.results_diagnostics / "gas_capacity_source_comparison_2022_today.csv"
     comparison.to_csv(output_csv, index_label="DateTime")
+    figure_dir = paths.results_figures / "gas_capacity_availability_comparison_2022_2026"
+    figure_dir.mkdir(parents=True, exist_ok=True)
 
     plot_sources(
         comparison,
-        paths.results_figures / "gas_capacity_source_comparison_hourly_2022_today.png",
+        figure_dir / "gas_capacity_source_comparison_hourly_2022_today.png",
         "Gas capacity and historical generation sources, hourly",
         start=None,
         end=None,
@@ -36,7 +38,7 @@ def main() -> None:
     )
     plot_sources(
         comparison,
-        paths.results_figures / "gas_capacity_source_comparison_hourly_2024_06_03_week.png",
+        figure_dir / "gas_capacity_source_comparison_hourly_2024_06_03_week.png",
         "Gas capacity and historical generation sources, hourly: 2024-06-03 week",
         start="2024-06-03 00:00:00",
         end="2024-06-09 23:00:00",
@@ -44,7 +46,7 @@ def main() -> None:
     )
     plot_sources(
         comparison,
-        paths.results_figures / "gas_capacity_source_comparison_hourly_2025_summer.png",
+        figure_dir / "gas_capacity_source_comparison_hourly_2025_summer.png",
         "Gas capacity and historical generation sources, hourly: summer 2025",
         start="2025-05-01 00:00:00",
         end="2025-08-31 23:00:00",
@@ -52,7 +54,7 @@ def main() -> None:
     )
     plot_sources(
         comparison,
-        paths.results_figures / "gas_capacity_source_comparison_focus_model_vs_generation_2025_summer.png",
+        figure_dir / "gas_capacity_source_comparison_focus_model_vs_generation_2025_summer.png",
         "Model gas_avail vs historical gas generation: summer 2025",
         start="2025-05-01 00:00:00",
         end="2025-08-31 23:00:00",
@@ -60,15 +62,50 @@ def main() -> None:
     )
     plot_sources(
         comparison,
-        paths.results_figures / "gas_capacity_source_comparison_focus_outage_sources_2025_summer.png",
+        figure_dir / "gas_capacity_source_comparison_focus_model_vs_generation_2022_2026_hourly.png",
+        "Model gas_avail vs historical gas generation: 2022-2026, hourly",
+        start=None,
+        end=None,
+        mode="model_focus",
+    )
+    plot_sources(
+        comparison,
+        figure_dir / "gas_capacity_source_comparison_focus_model_vs_generation_2022_2026_daily_mean.png",
+        "Model gas_avail vs historical gas generation: 2022-2026, daily mean",
+        start=None,
+        end=None,
+        mode="model_focus",
+        resample_freq="d",
+    )
+    plot_sources(
+        comparison,
+        figure_dir / "gas_capacity_source_comparison_focus_outage_sources_2025_summer.png",
         "Outage capacity sources vs historical gas generation: summer 2025",
         start="2025-05-01 00:00:00",
         end="2025-08-31 23:00:00",
         mode="outage_focus",
     )
+    plot_sources(
+        comparison,
+        figure_dir / "gas_capacity_source_comparison_focus_outage_sources_2022_2026_hourly.png",
+        "Outage capacity sources vs historical gas generation: 2022-2026, hourly",
+        start=None,
+        end=None,
+        mode="outage_focus",
+    )
+    plot_sources(
+        comparison,
+        figure_dir / "gas_capacity_source_comparison_focus_outage_sources_2022_2026_daily_mean.png",
+        "Outage capacity sources vs historical gas generation: 2022-2026, daily mean",
+        start=None,
+        end=None,
+        mode="outage_focus",
+        resample_freq="d",
+    )
     summary = summarize_sources(comparison)
     summary.to_csv(paths.results_diagnostics / "gas_capacity_source_comparison_summary_2022_today.csv")
     print(f"Saved comparison data to {output_csv}")
+    print(f"Saved comparison figures to {figure_dir}")
 
 
 def build_comparison_frame(config: dict, paths) -> pd.DataFrame:
@@ -159,11 +196,14 @@ def plot_sources(
     start: str | None,
     end: str | None,
     mode: str = "compact",
+    resample_freq: str | None = None,
 ) -> None:
     """Plot available gas capacity concepts and historical gas generation."""
     plot_data = df.copy()
     if start is not None or end is not None:
         plot_data = plot_data.loc[start:end]
+    if resample_freq is not None:
+        plot_data = plot_data.resample(resample_freq).mean(numeric_only=True)
     columns = _plot_columns_for_mode(mode)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(12, 5.5))
