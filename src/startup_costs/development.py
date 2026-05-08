@@ -99,15 +99,17 @@ def log_run_context(
     expected_dispatch_runs: int | None = None,
 ) -> None:
     """Log common run context at script startup."""
-    logger.info("%s | smoke-test mode: %s", script_name, smoke_test)
+    _ = script_name
+    parts = [f"smoke_test={smoke_test}"]
     if n_timestamps is not None:
-        logger.info("%s | timestamps used: %s", script_name, n_timestamps)
+        parts.append(f"timestamps={n_timestamps}")
     if n_classes is not None:
-        logger.info("%s | efficiency classes: %s", script_name, n_classes)
+        parts.append(f"classes={n_classes}")
     if startup_grid_size is not None:
-        logger.info("%s | startup-cost grid size: %s", script_name, startup_grid_size)
+        parts.append(f"startup_grid={startup_grid_size}")
     if expected_dispatch_runs is not None:
-        logger.info("%s | expected dispatch runs: %s", script_name, expected_dispatch_runs)
+        parts.append(f"dispatch_runs={expected_dispatch_runs}")
+    logger.info("Run context: %s.", ", ".join(parts))
 
 
 def guard_large_sensitivity_run(
@@ -122,11 +124,12 @@ def guard_large_sensitivity_run(
     model_evaluations = n_timestamps * n_classes * grid_size
     if model_evaluations > max_smoke_like_evaluations:
         LOGGER.warning(
-            "Large sensitivity run requested: timestamps=%s classes=%s grid=%s approximate evaluations=%s.",
+            "Large sensitivity run requested: timestamps=%s classes=%s grid=%s approximate evaluations=%s full_run=%s.",
             n_timestamps,
             n_classes,
             grid_size,
             model_evaluations,
+            full_run,
         )
     if not smoke_test and not full_run and model_evaluations > max_smoke_like_evaluations:
         raise RuntimeError(

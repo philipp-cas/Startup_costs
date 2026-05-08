@@ -113,13 +113,31 @@ def build_canonical_dataset_from_parfum_defaults(
         sources["installed_capacity_col"],
         target_index,
     )
-    fuel_cost = _load_mapped_series(
-        parfum_repo / sources["fuel_cost_file"],
-        sources["fuel_cost_col"],
-        "gas_fuel_cost",
-        freq,
-        target_index,
-    )
+    fuel_cost_col = sources.get("fuel_cost_col")
+    if fuel_cost_col:
+        fuel_cost = _load_mapped_series(
+            parfum_repo / sources["fuel_cost_file"],
+            fuel_cost_col,
+            "gas_fuel_cost",
+            freq,
+            target_index,
+        )
+    else:
+        fixed_fuel_cost = fuel_config.get("fixed_fuel_cost_eur_per_mwh_th")
+        if fixed_fuel_cost is None:
+            raise ValueError(
+                "No fuel_cost_col is configured for the active technology and "
+                "fuel_costs.fixed_fuel_cost_eur_per_mwh_th is missing."
+            )
+        fuel_cost = pd.Series(
+            float(fixed_fuel_cost),
+            index=target_index,
+            name="gas_fuel_cost",
+        )
+        LOGGER.warning(
+            "Using fixed fuel cost %.4f EUR/MWh_th for the active technology.",
+            float(fixed_fuel_cost),
+        )
     co2_price = _load_mapped_series(
         parfum_repo / sources["co2_price_file"],
         sources["co2_price_col"],
@@ -157,9 +175,14 @@ def build_canonical_dataset_from_parfum_defaults(
     )
 
     if fuel_config.get("include_co2", True):
-        factor = float(fuel_config.get("gas_co2_t_per_mwh_th", 0.20196))
+        factor = float(
+            fuel_config.get(
+                "co2_t_per_mwh_th",
+                fuel_config.get("gas_co2_t_per_mwh_th", 0.20196),
+            )
+        )
         dataset[columns.get("fuel_cost", "gas_mc")] = dataset["gas_fuel_cost"] + dataset["co2_price"] * factor
-        LOGGER.info("Built gas_mc as NaturalGas + CO2 * %.5f t/MWh_th.", factor)
+        LOGGER.info("Built gas_mc as configured fuel cost + CO2 * %.5f t/MWh_th.", factor)
     else:
         dataset[columns.get("fuel_cost", "gas_mc")] = dataset["gas_fuel_cost"]
         LOGGER.warning("Built gas_mc from gas fuel cost only because fuel_costs.include_co2 is false.")

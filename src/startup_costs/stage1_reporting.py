@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,8 @@ from plotly.subplots import make_subplots
 
 from startup_costs.dispatch.baseline import run_exogenous_price_baseline
 from startup_costs.estimation.loss_functions import generation_error_metrics
+
+LOGGER = logging.getLogger(__name__)
 
 
 def write_stage1_calibration_outputs(
@@ -50,6 +53,7 @@ def write_stage1_calibration_outputs(
     report_path = _stage1_report_path(paths.results_reports, smoke_test, case_name)
     for directory in [table_dir, figure_dir, report_path.parent]:
         directory.mkdir(parents=True, exist_ok=True)
+    LOGGER.info("Writing Stage 1 output package: case=%s tables=%s figures=%s report=%s.", case_name, table_dir, figure_dir, report_path)
 
     sensitivity_path = table_dir / "startup_cost_sensitivity.csv"
     best_path = table_dir / "best_startup_cost_parameters.csv"
@@ -59,7 +63,9 @@ def write_stage1_calibration_outputs(
     primary_objective = config.get("estimation", {}).get("primary_objective", "rmse")
     primary_row = _primary_best_row(best_parameters, primary_objective)
     best_sc = float(primary_row["startup_cost_per_mw"])
+    LOGGER.info("Selected best startup_cost_per_mw=%s by primary_objective=%s.", best_sc, primary_objective)
 
+    LOGGER.info("Running best-dispatch reconstruction for reporting.")
     dispatch, diagnostics, comparison = _run_best_dispatch(
         config=config,
         dataset_sample=dataset_sample,
@@ -89,6 +95,7 @@ def write_stage1_calibration_outputs(
     static_comparison = None
     static_metrics = None
     if dispatch_rule != "static_merit_order":
+        LOGGER.info("Running static merit-order benchmark for reporting.")
         _, _, static_comparison = _run_best_dispatch(
             config=config,
             dataset_sample=dataset_sample,
@@ -111,6 +118,7 @@ def write_stage1_calibration_outputs(
         static_metrics.insert(0, "benchmark", "static_merit_order")
         static_metrics.to_csv(table_dir / "static_merit_order_benchmark.csv", index=False)
 
+    LOGGER.info("Writing Stage 1 PNG and HTML figures.")
     _plot_objective_curve(sensitivity, primary_row, figure_dir / "objective_curve.png")
     _plot_flexible_timeseries(metric_comparison, figure_dir / "observed_vs_simulated_flexible_generation.png")
     _plot_representative_week(metric_comparison, static_comparison, figure_dir / "representative_week_flexible_generation.png")
@@ -165,6 +173,7 @@ def write_stage1_calibration_outputs(
         smoke_test=smoke_test,
         case_name=case_name,
     )
+    LOGGER.info("Finished Stage 1 output package for case=%s.", case_name)
 
     return {
         "stage1_sensitivity": sensitivity_path,
@@ -252,7 +261,7 @@ def _run_best_dispatch(
 
 def _comparison_for_metrics(comparison: pd.DataFrame, dispatch_config: dict[str, Any]) -> pd.DataFrame:
     if (
-        dispatch_config.get("rule", "rolling_horizon_dp") in {"rolling_horizon_dp", "rolling_startup_heuristic"}
+        dispatch_config.get("rule", "rolling_horizon_dp") == "rolling_horizon_dp"
         and bool(dispatch_config.get("drop_last_incomplete_horizon", True))
         and "used_for_calibration_objective" in comparison.columns
     ):
@@ -338,6 +347,9 @@ def _plot_objective_curve(sensitivity: pd.DataFrame, primary_row: pd.Series, out
     ax.set_xlabel("startup_cost_per_mw")
     ax.set_ylabel("RMSE MW")
     ax.set_title("Stage 1 objective curve")
+    ax.set_ylim(bottom=0)
+    if "nrmse" in sensitivity:
+        ax2.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     ax.legend(loc="upper left")
     _savefig(fig, output_path)
@@ -350,6 +362,7 @@ def _plot_flexible_timeseries(comparison: pd.DataFrame, output_path: Path) -> No
     data.plot(ax=ax, linewidth=1)
     ax.set_ylabel("MW")
     ax.set_title("Observed vs simulated flexible gas generation")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     _savefig(fig, output_path)
 
@@ -363,6 +376,7 @@ def _plot_representative_week(comparison: pd.DataFrame, static_comparison: pd.Da
     data.plot(ax=ax, linewidth=1)
     ax.set_ylabel("MW")
     ax.set_title("Representative week: flexible gas generation")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     _savefig(fig, output_path)
 
@@ -383,6 +397,7 @@ def _plot_representative_week_total_generation(
     data.plot(ax=ax, linewidth=1)
     ax.set_ylabel("MW")
     ax.set_title("Representative week: actual gas generation vs rolling DP and static merit order")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     _savefig(fig, output_path)
 
@@ -394,6 +409,7 @@ def _plot_total_generation(comparison: pd.DataFrame, output_path: Path) -> None:
     data.plot(ax=ax, linewidth=1)
     ax.set_ylabel("MW")
     ax.set_title("Observed vs simulated total gas generation")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     _savefig(fig, output_path)
 
@@ -414,6 +430,7 @@ def _plot_total_generation_with_static(
     data.plot(ax=ax, linewidth=1)
     ax.set_ylabel("MW")
     ax.set_title("Actual gas generation vs rolling DP and static merit order")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     _savefig(fig, output_path)
 
@@ -430,6 +447,7 @@ def _plot_average_hourly_total_generation(
     ax.set_ylabel("Average generation MW")
     ax.set_title("Average hourly total gas generation profile")
     ax.set_xticks(range(24))
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     _savefig(fig, output_path)
 
@@ -472,6 +490,7 @@ def _plot_analysis_period_generation_capacity(
         ax.plot(data.index, data[column], label=column, color=color, linestyle=linestyle, linewidth=linewidth)
     ax.set_ylabel("MW")
     ax.set_title("Analysis period: actual gas generation, DP/static dispatch, and availability")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     ax.legend(loc="upper left", ncol=2, fontsize=8)
     _savefig(fig, output_path)
@@ -487,6 +506,8 @@ def _plot_scatter(comparison: pd.DataFrame, output_path: Path) -> None:
     ax.set_xlabel("Observed flexible generation MW")
     ax.set_ylabel("Simulated flexible generation MW")
     ax.set_title("Observed vs simulated flexible generation")
+    ax.set_xlim(left=0)
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     _savefig(fig, output_path)
 
@@ -513,6 +534,7 @@ def _plot_state_shares_grid(sensitivity: pd.DataFrame, output_path: Path) -> Non
     ax.set_xlabel("startup_cost_per_mw")
     ax.set_ylabel("Share of class-hours")
     ax.set_title("State shares over startup-cost grid")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     ax.legend()
     _savefig(fig, output_path)
@@ -528,6 +550,7 @@ def _plot_start_shutdown_grid(sensitivity: pd.DataFrame, output_path: Path) -> N
     ax.set_xlabel("startup_cost_per_mw")
     ax.set_ylabel("Count")
     ax.set_title("Starts and shutdowns over startup-cost grid")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     ax.legend()
     _savefig(fig, output_path)
@@ -570,6 +593,7 @@ def _plot_capacity_basis(capacity: pd.DataFrame, output_path: Path) -> None:
     data.plot(ax=ax, linewidth=1)
     ax.set_ylabel("MW")
     ax.set_title("Stage 1 gas capacity basis and flexible generation inputs")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     _savefig(fig, output_path)
 
@@ -648,8 +672,8 @@ def _html_objective_curve(sensitivity: pd.DataFrame, primary_row: pd.Series, out
     fig.add_vline(x=best_sc, line_dash="dash", line_color="black")
     fig.update_layout(title="Stage 1 objective curve", hovermode="x unified")
     fig.update_xaxes(title_text="startup_cost_per_mw")
-    fig.update_yaxes(title_text="RMSE MW", secondary_y=False)
-    fig.update_yaxes(title_text="NRMSE", secondary_y=True)
+    fig.update_yaxes(title_text="RMSE MW", rangemode="tozero", secondary_y=False)
+    fig.update_yaxes(title_text="NRMSE", rangemode="tozero", secondary_y=True)
     _write_html(fig, output_path)
 
 
@@ -707,6 +731,7 @@ def _html_average_hourly_total_generation(
         hovermode="x unified",
     )
     fig.update_xaxes(tickmode="linear", tick0=0, dtick=1)
+    fig.update_yaxes(rangemode="tozero")
     _write_html(fig, output_path)
 
 
@@ -742,7 +767,7 @@ def _html_residuals(comparison: pd.DataFrame, output_path: Path) -> None:
         comparison["observed_flexible_gas_generation"]
         - comparison["simulated_flexible_gas_generation"]
     ).to_frame("observed_minus_simulated_flexible_MW")
-    fig = _line_figure(residual, "Flexible generation residuals")
+    fig = _line_figure(residual, "Flexible generation residuals", start_y_at_zero=False)
     fig.add_hline(y=0, line_color="black", line_width=1)
     _write_html(fig, output_path)
 
@@ -753,7 +778,7 @@ def _html_scatter(comparison: pd.DataFrame, output_path: Path) -> None:
     residual = observed - simulated
     fig = go.Figure()
     fig.add_trace(
-        go.Scattergl(
+        go.Scatter(
             x=observed,
             y=simulated,
             mode="markers",
@@ -783,6 +808,7 @@ def _html_scatter(comparison: pd.DataFrame, output_path: Path) -> None:
         xaxis_title="Observed flexible generation MW",
         yaxis_title="Simulated flexible generation MW",
     )
+    fig.update_yaxes(rangemode="tozero")
     _write_html(fig, output_path)
 
 
@@ -855,11 +881,11 @@ def _html_capacity_basis(capacity: pd.DataFrame, output_path: Path) -> None:
     _write_html(fig, output_path)
 
 
-def _line_figure(data: pd.DataFrame, title: str) -> go.Figure:
+def _line_figure(data: pd.DataFrame, title: str, *, start_y_at_zero: bool = True) -> go.Figure:
     fig = go.Figure()
     for column in data.columns:
         fig.add_trace(
-            go.Scattergl(
+            go.Scatter(
                 x=data.index,
                 y=data[column],
                 mode="lines",
@@ -875,6 +901,8 @@ def _line_figure(data: pd.DataFrame, title: str) -> go.Figure:
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "left", "x": 0},
     )
     fig.update_xaxes(rangeslider={"visible": True})
+    if start_y_at_zero:
+        fig.update_yaxes(rangemode="tozero")
     return fig
 
 

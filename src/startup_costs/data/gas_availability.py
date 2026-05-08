@@ -96,10 +96,13 @@ def add_gas_availability_candidates(
         else:
             LOGGER.warning("Configured production-unit capacity file is missing: %s", production_unit_path)
 
-    if {"gas_production_unit_capacity", "gas_outage_registered_unavailable_capacity"}.issubset(result.columns):
-        result["gas_production_unit_available_capacity"] = (
-            result["gas_production_unit_capacity"] - result["gas_outage_registered_unavailable_capacity"]
-        ).clip(lower=0)
+    if "gas_production_unit_capacity" in result.columns:
+        unavailable, unavailable_source = _production_unit_unavailable_capacity(result)
+        if unavailable is not None:
+            result["gas_production_unit_available_capacity"] = (
+                result["gas_production_unit_capacity"] - unavailable
+            ).clip(lower=0)
+            result["gas_production_unit_available_capacity_unavailable_source"] = unavailable_source
 
     result["gas_capacity_basis_mw"] = choose_capacity_basis(result, gas_config)
     result["gas_capacity_basis_source"] = gas_config.get("capacity_basis", "canonical_technical")
@@ -243,7 +246,17 @@ def load_registered_availability_outputs(path: Path, target_index: pd.DatetimeIn
     existing = [column for column in columns if column in frame.columns]
     if not existing:
         raise KeyError(f"{path} does not contain registered gas availability columns.")
-    return frame[existing].reindex(target_index).ffill().bfill()
+    if frame.index.min() > target_index.min() or frame.index.max() < target_index.max():
+        LOGGER.warning(
+            "Registered availability file %s covers %s to %s, not full target %s to %s. "
+            "Registered outage availability will only be used where fully covered.",
+            path,
+            frame.index.min(),
+            frame.index.max(),
+            target_index.min(),
+            target_index.max(),
+        )
+    return frame[existing].reindex(target_index)
 
 
 def choose_capacity_basis(df: pd.DataFrame, gas_config: dict[str, Any]) -> pd.Series:
@@ -265,6 +278,32 @@ def choose_capacity_basis(df: pd.DataFrame, gas_config: dict[str, Any]) -> pd.Se
         LOGGER.warning("Configured capacity basis %s is missing; falling back to %s.", column, fallback)
         column = fallback
     return pd.to_numeric(df[column], errors="coerce").clip(lower=0).rename("gas_capacity_basis_mw")
+
+
+def _production_unit_unavailable_capacity(df: pd.DataFrame) -> tuple[pd.Series | None, str | None]:
+    """Return the best outage-unavailable series to net from 14.1.B capacity.
+
+    Prefer normalized ENTSO-E unit outage events when they are available for the
+    full active technology. Fall back to the saved thermal-availability pipeline
+    unavailability, which is already available for gas, hard coal, and lignite.
+    """
+    candidates = [
+        ("gas_outage_registered_unavailable_capacity", "registered_outage_events"),
+        ("gas_outage_saved_unavailable_capacity", "saved_thermal_availability"),
+    ]
+    for column, source in candidates:
+        if column not in df.columns:
+            continue
+        series = pd.to_numeric(df[column], errors="coerce")
+        if source == "registered_outage_events" and not series.notna().all():
+            LOGGER.warning(
+                "Registered outage unavailability is incomplete; using saved thermal-availability "
+                "unavailability for production-unit available capacity if available."
+            )
+            continue
+        if series.notna().any():
+            return series.ffill().bfill().fillna(0.0).clip(lower=0), source
+    return None, None
 
 
 def summarize_gas_availability_candidates(df: pd.DataFrame) -> pd.DataFrame:

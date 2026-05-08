@@ -6,13 +6,127 @@ project:
   end_date: "2025-12-31"
 
 stage1_run:
-  case_name: "full-run_eta_min_0.4_n_classes_50"
+  case_name: "full-run_lignite"
   mode: "full-run"
   # options:
   #   smoke-test
   #   full-run
   skip_data_prep: false
   include_single_dispatch: false
+
+technology:
+  # Internal output names still use gas_* for backwards compatibility.
+  # Change only this key to rerun the same Stage 1 workflow for another
+  # thermal technology.
+  active: "lignite"
+  # options:
+  #   gas
+  #   hard_coal
+  #   lignite
+  profiles:
+    gas:
+      production_type: "Fossil Gas"
+      map_code: "DE_LU"
+      generation_col: "Fossil Gas_Actual"
+      availability_factor_col: "Fossil Gas_DE_LU"
+      installed_capacity_col: "Fossil Gas_DE_LU"
+      fuel_cost_col: "NaturalGas"
+      co2_t_per_mwh_th: 0.20196
+      psr_type: "B04"
+      capacity_basis: "production_unit_available_capacity"
+      production_unit_capacity_file: "data/processed/gas_production_unit_capacity.csv"
+      api:
+        output_raw_file: "data/external/entsoe_gas_outages_raw.csv"
+        output_normalized_file: "data/external/entsoe_gas_outages_normalized.csv"
+        output_registered_availability_file: "data/processed/gas_registered_availability.csv"
+        output_production_unit_capacity_units_file: "data/external/entsoe_gas_production_unit_capacity_units.csv"
+        output_production_unit_capacity_file: "data/processed/gas_production_unit_capacity.csv"
+      fleet:
+        n_classes: 50
+        eta_min: 0.4
+        eta_max: 0.60
+        delta_eta_mso: 0.06
+        mso_frac: 0.30
+      dispatch:
+        startup_cost_per_mw: 100.0
+        forecast_horizon_hours: 24
+        discount_factor: 1.0
+        initial_online_state: 0
+      estimation:
+        startup_cost_grid_min: 0
+        startup_cost_grid_max: 200
+        startup_cost_grid_step: 20
+        primary_objective: "rmse"
+    hard_coal:
+      production_type: "Fossil Hard coal"
+      map_code: "DE_LU"
+      generation_col: "Fossil Hard coal_Actual"
+      availability_factor_col: "Fossil Hard coal_DE_LU"
+      installed_capacity_col: "Fossil Hard Coal_DE_LU"
+      fuel_cost_col: "HardCoal"
+      co2_t_per_mwh_th: 0.34056
+      psr_type: "B05"
+      capacity_basis: "production_unit_available_capacity"
+      production_unit_capacity_file: "data/processed/hard_coal_production_unit_capacity.csv"
+      api:
+        output_raw_file: "data/external/entsoe_hard_coal_outages_raw.csv"
+        output_normalized_file: "data/external/entsoe_hard_coal_outages_normalized.csv"
+        output_registered_availability_file: "data/processed/hard_coal_registered_availability.csv"
+        output_production_unit_capacity_units_file: "data/external/entsoe_hard_coal_production_unit_capacity_units.csv"
+        output_production_unit_capacity_file: "data/processed/hard_coal_production_unit_capacity.csv"
+      fleet:
+        n_classes: 50
+        eta_min: 0.33
+        eta_max: 0.46
+        delta_eta_mso: 0.05
+        mso_frac: 0.35
+      dispatch:
+        startup_cost_per_mw: 100.0
+        forecast_horizon_hours: 24
+        discount_factor: 1.0
+        initial_online_state: 0
+      estimation:
+        startup_cost_grid_min: 0
+        startup_cost_grid_max: 200
+        startup_cost_grid_step: 20
+        primary_objective: "rmse"
+    lignite:
+      production_type: "Fossil Brown coal/Lignite"
+      map_code: "DE_LU"
+      generation_col: "Fossil Brown coal/Lignite_Actual"
+      availability_factor_col: "Fossil Brown coal/Lignite_DE_LU"
+      installed_capacity_col: "Fossil Brown coal/Lignite_DE_LU"
+      # The ParFUM fuel-cost input currently has no explicit lignite column.
+      # This fixed value is a placeholder and should be reviewed before using
+      # lignite results as final estimates.
+      fuel_cost_col: null
+      fixed_fuel_cost_eur_per_mwh_th: 3.0
+      co2_t_per_mwh_th: 0.36432
+      psr_type: "B02"
+      capacity_basis: "production_unit_available_capacity"
+      production_unit_capacity_file: "data/processed/lignite_production_unit_capacity.csv"
+      api:
+        output_raw_file: "data/external/entsoe_lignite_outages_raw.csv"
+        output_normalized_file: "data/external/entsoe_lignite_outages_normalized.csv"
+        output_registered_availability_file: "data/processed/lignite_registered_availability.csv"
+        output_production_unit_capacity_units_file: "data/external/entsoe_lignite_production_unit_capacity_units.csv"
+        output_production_unit_capacity_file: "data/processed/lignite_production_unit_capacity.csv"
+      fleet:
+        n_classes: 50
+        eta_min: 0.30
+        eta_max: 0.43
+        delta_eta_mso: 0.05
+        mso_frac: 0.40
+      dispatch:
+        startup_cost_per_mw: 100.0
+        forecast_horizon_hours: 24
+        discount_factor: 1.0
+        initial_online_state: 0
+      estimation:
+        startup_cost_grid_min: 0
+        startup_cost_grid_max: 200
+        startup_cost_grid_step: 20
+        primary_objective: "rmse"
 
 paths:
   parfum_repo: "C:/Users/Philipp.Castro/OneDrive - Universitaet Duisburg-Essen/Dokumente/Git/ParFUM_FeVEA"
@@ -57,7 +171,9 @@ parfum_default_sources:
 
 fuel_costs:
   include_co2: true
+  co2_t_per_mwh_th: 0.20196
   gas_co2_t_per_mwh_th: 0.20196
+  fixed_fuel_cost_eur_per_mwh_th: null
 
 capacity_adjustment:
   enabled: false
@@ -208,6 +324,7 @@ must_run:
     future_train_years: [2023, 2024, 2025]
 
 fleet:
+  # Fallback only. The active technology profile overrides these values.
   n_classes: 50
   eta_min: 0.4
   eta_max: 0.60
@@ -215,12 +332,11 @@ fleet:
   mso_frac: 0.30
 
 dispatch:
+  # Fallback only. The active technology profile can override selected values.
   rule: "rolling_horizon_dp"
   # options:
   #   rolling_horizon_dp
-  #   rolling_startup_heuristic
   #   finite_horizon_dp
-  #   blockwise_heuristic
   #   static_merit_order
   initial_online_state: 0
   forecast_horizon_hours: 24
@@ -234,6 +350,7 @@ dispatch:
   observed_generation_col: "gas_act"
 
 estimation:
+  # Fallback only. The active technology profile can override selected values.
   startup_cost_grid_min: 0
   startup_cost_grid_max: 200
   startup_cost_grid_step: 20

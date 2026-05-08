@@ -28,7 +28,6 @@ from startup_costs.fundamental.price_modes import fail_if_fixed_point_selected, 
 from startup_costs.logging_utils import setup_logging
 from startup_costs.paths import ensure_project_directories, get_project_paths
 from startup_costs.plotting.dispatch_plots import (
-    plot_block_economics,
     plot_hours_share,
     plot_observed_vs_simulated,
     plot_price_thresholds,
@@ -114,14 +113,6 @@ def main() -> None:
     rule_diagnostics.to_csv(processed_csv(paths, "dispatch_rule_diagnostics", args.smoke_test), index=False)
     if dispatch_config.get("rule", "rolling_horizon_dp") == "finite_horizon_dp":
         rule_diagnostics.to_csv(processed_csv(paths, "dp_value_diagnostics", args.smoke_test), index=False)
-    block_economics_path = processed_csv(paths, "block_economics", args.smoke_test)
-    if dispatch_config.get("rule") == "blockwise_heuristic":
-        rule_diagnostics.to_csv(block_economics_path, index=False)
-    elif block_economics_path.exists():
-        try:
-            block_economics_path.unlink()
-        except PermissionError:
-            logger.warning("Could not remove stale non-blockwise diagnostics file: %s", block_economics_path)
     comparison.to_csv(processed_csv(paths, "dispatch_comparison", args.smoke_test), index_label="DateTime")
     comparison_table_name = "dispatch_comparison_2023_2025_summer_smoke" if args.smoke_test else "dispatch_comparison_2023_2025_summer"
     comparison.to_csv(table_csv(paths, comparison_table_name, False), index_label="DateTime")
@@ -185,16 +176,6 @@ def main() -> None:
             figure_path(paths, "dispatch_state_heatmap_selected_summer_week", args.smoke_test),
         )
     plot_hours_share(dispatch, figure_path(paths, "dispatch_state_shares", args.smoke_test))
-    if not rule_diagnostics.empty and {"loss_integral_eur", "startup_total_eur", "decision"}.issubset(rule_diagnostics.columns):
-        plot_block_economics(rule_diagnostics, figure_path(paths, "block_economics", args.smoke_test))
-    else:
-        stale_block_plot = figure_path(paths, "block_economics", args.smoke_test)
-        if stale_block_plot.exists():
-            try:
-                stale_block_plot.unlink()
-            except PermissionError:
-                logger.warning("Could not remove stale non-blockwise diagnostics figure: %s", stale_block_plot)
-
     selected = efficiency_classes.sort_values("eta_full").iloc[[0, len(efficiency_classes) // 2, -1]]
     threshold_frames = {}
     for _, row in selected.iterrows():
@@ -214,7 +195,7 @@ def _comparison_for_metrics(comparison: pd.DataFrame, dispatch_config: dict) -> 
     rule = dispatch_config.get("rule", "rolling_horizon_dp")
     drop_incomplete = bool(dispatch_config.get("drop_last_incomplete_horizon", True))
     if (
-        rule in {"rolling_horizon_dp", "rolling_startup_heuristic"}
+        rule == "rolling_horizon_dp"
         and drop_incomplete
         and "used_for_calibration_objective" in comparison.columns
     ):

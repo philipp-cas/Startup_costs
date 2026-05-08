@@ -7,8 +7,8 @@ import logging
 import numpy as np
 import pandas as pd
 
-from startup_costs.dispatch.blockwise_dispatch import OFF, ON_FULL, ON_MSO
 from startup_costs.dispatch.contribution_margins import compute_action_prices, compute_mc_full, compute_mc_mso
+from startup_costs.dispatch.states import OFF, ON_FULL, ON_MSO
 from startup_costs.fundamental.price_modes import validate_price_endogeneity_mode
 from startup_costs.utils.time import infer_step_hours
 
@@ -20,9 +20,7 @@ def validate_dispatch_rule(rule: str | None) -> str:
     normalized = (rule or "rolling_horizon_dp").strip().lower()
     allowed = {
         "rolling_horizon_dp",
-        "rolling_startup_heuristic",
         "finite_horizon_dp",
-        "blockwise_heuristic",
         "static_merit_order",
     }
     if normalized not in allowed:

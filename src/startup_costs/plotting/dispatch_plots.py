@@ -81,25 +81,3 @@ def plot_price_thresholds(
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
-
-
-def plot_block_economics(block_economics: pd.DataFrame, output_path: str | Path) -> None:
-    """Plot MSO loss integrals against avoided start-up costs by block."""
-    required = {"loss_integral_eur", "startup_total_eur", "decision"}
-    missing = required.difference(block_economics.columns)
-    if missing:
-        raise KeyError(f"block_economics missing required columns: {sorted(missing)}")
-    path = Path(output_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fig, ax = plt.subplots(figsize=(6, 5))
-    colors = block_economics["decision"].map({"ON_MSO": "tab:green", "OFF": "tab:gray"}).fillna("tab:blue")
-    ax.scatter(block_economics["startup_total_eur"], block_economics["loss_integral_eur"], c=colors, alpha=0.7)
-    maximum = max(block_economics["startup_total_eur"].max(), block_economics["loss_integral_eur"].max())
-    ax.plot([0, maximum], [0, maximum], color="black", linewidth=1, linestyle="--")
-    ax.set_xlabel("Avoided start-up cost EUR")
-    ax.set_ylabel("MSO loss integral EUR")
-    ax.set_title("Block economics")
-    ax.grid(True, alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    plt.close(fig)

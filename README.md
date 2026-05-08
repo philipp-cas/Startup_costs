@@ -84,12 +84,10 @@ mc_mso = gas_fuel_cost / eta_mso
 
 ## Dispatch Rule Hierarchy
 
-The project separates five dispatch rules:
+The project separates three dispatch rules:
 
 - `rolling_horizon_dp`: preferred empirical rule for calibration and later fundamental-model integration. At each hour and class it solves a short `H`-hour dynamic program, applies only the first action, updates the online state, and repeats. This can choose paths inside the horizon, for example running for several hours, shutting down through a bad-price interval, and restarting later.
-- `rolling_startup_heuristic`: simpler score-based heuristic. It uses aggregate start and stay-online scores over `H` hours but does not optimize the full action path inside the horizon.
 - `finite_horizon_dp`: ex-post finite-horizon Bellman benchmark using the realized future price path over the full sample. It is useful for validating the dynamic logic, but it assumes perfect foresight over the sample and should not be interpreted as the preferred operational rule.
-- `blockwise_heuristic`: ex-post low-price-block benchmark comparing MSO losses with avoided start-up costs.
 - `static_merit_order`: diagnostic benchmark without intertemporal start-up-cost logic.
 
 Default rolling-horizon DP:
@@ -130,46 +128,6 @@ are not later copied into ParFUM. In a later coupling step, only the calibrated
 rule and parameter values should be transferred; dynamic states must be
 recomputed recursively inside the fundamental-model workflow.
 
-Rolling start-up heuristic:
-
-- each class keeps a previous online state `0/1`
-- a previously offline class starts only if its expected positive full-load contribution margin per MW over the next `H` hours covers `startup_cost_per_mw`
-- once online, a class may remain at MSO if expected MSO losses over the same horizon are smaller than the avoided cost of shutting down and restarting later
-- unlike `rolling_horizon_dp`, this rule does not optimize an OFF/ON_MSO/ON_FULL sequence inside the horizon
-
-For a previously offline class, the start score is:
-
-```text
-ECMRate_i,t^H =
-    sum_h discount_factor^h
-        * max(price_t+h - mc_full_i,t+h, 0)
-        * duration_hours_t+h
-```
-
-The class is activated if:
-
-```text
-ECMRate_i,t^H >= startup_cost_per_mw
-```
-
-Under the heuristic, the empirical result should be interpreted as a calibrated start score: a previously offline gas class is activated if its expected positive full-load contribution margin over the next `H` hours exceeds the estimated start-up cost per MW.
-
-For a previously online class, the stay-online MSO loss score is:
-
-```text
-MSOLossRate_i,t^H =
-    sum_h discount_factor^h
-        * max(mc_mso_i,t+h - price_t+h, 0)
-        * mso_frac
-        * duration_hours_t+h
-```
-
-The class remains at MSO if:
-
-```text
-MSOLossRate_i,t^H < startup_cost_per_mw
-```
-
 Finite-horizon DP benchmark:
 
 - for each class, solve a finite-horizon dynamic program with previous online state `0/1`
@@ -198,24 +156,18 @@ A positive current full-load margin is therefore not sufficient to start. Starti
 
 Because this DP uses the realized future price path and terminal value over the sample, it is an ex-post perfect-foresight benchmark. It remains important for checking Bellman logic but is not the default empirical rule.
 
-The previous blockwise rule remains available as `dispatch.rule: "blockwise_heuristic"`.
-
-Blockwise heuristic logic:
-
-- `ON_FULL` if observed price is at least full-load marginal cost
-- otherwise identify contiguous low-profit blocks
-- compute cumulative MSO losses over each block
-- compare MSO losses with avoided start-up costs
-- choose `ON_MSO` for the block if MSO losses are smaller
-- otherwise choose `OFF`
-
-This is an ex-post approximation: stay online at minimum load if preserving the online state is cheaper than shutting down and restarting after the low-price spell. It is no longer the main baseline.
-
 ## Running the Workflow
 
 Run Stage 1 from the project root with one orchestrator script. All substantive
 methodological choices remain in `config/config.yaml`; the command only chooses
 smoke mode or the full Stage 1 run.
+
+```powershell
+python -B scripts/00_run_stage1.py
+```
+
+`stage1_run.mode` in the config controls whether this is a smoke test or full
+run. Command-line flags can still override the config:
 
 ```powershell
 python -B scripts/00_run_stage1.py --smoke-test
@@ -241,6 +193,59 @@ The optional single-parameter dispatch script can also be included:
 ```powershell
 python -B scripts/00_run_stage1.py --smoke-test --include-single-dispatch
 ```
+
+The same Stage 1 machinery can be run for different thermal technologies via
+`technology.active` in `config/config.yaml`:
+
+```yaml
+technology:
+  active: "gas"        # gas, hard_coal, lignite
+  profiles:
+    gas:
+      fleet:
+        n_classes: 50
+        eta_min: 0.40
+        eta_max: 0.60
+        delta_eta_mso: 0.06
+        mso_frac: 0.30
+      dispatch:
+        startup_cost_per_mw: 100.0
+      estimation:
+        startup_cost_grid_min: 0
+        startup_cost_grid_max: 200
+        startup_cost_grid_step: 20
+
+    hard_coal:
+      fleet:
+        n_classes: 50
+        eta_min: 0.33
+        eta_max: 0.46
+        delta_eta_mso: 0.05
+        mso_frac: 0.35
+
+    lignite:
+      fleet:
+        n_classes: 50
+        eta_min: 0.30
+        eta_max: 0.43
+        delta_eta_mso: 0.05
+        mso_frac: 0.40
+```
+
+The code keeps the historical internal names `gas_act`, `gas_avail`, and
+`gas_mc` for backwards compatibility. The active technology profile maps those
+internal columns to the correct ParFUM production-type columns, fuel-cost
+column, CO2 factor, ENTSO-E PSR type, and availability-capacity basis. Gas uses
+`NaturalGas`, hard coal uses `HardCoal`, and lignite currently uses a configured
+fixed fuel-cost placeholder because the ParFUM fuel-cost table has no explicit
+lignite fuel-cost column.
+
+The global `fleet`, `dispatch`, and `estimation` sections remain as fallbacks.
+Whenever `technology.active` is set, matching values in
+`technology.profiles.<active>.fleet`, `.dispatch`, and `.estimation` override
+those fallbacks. This lets each technology keep its own efficiency range,
+minimum-load assumption, number of classes, start-up-cost grid, and baseline
+dispatch settings without manual edits before every run.
 
 For advanced debugging, the scripts can still be run step by step:
 
@@ -286,7 +291,7 @@ After changing data mappings, must-run settings, or the gas-capacity adjustment,
 
 The mapping table is saved to `results/diagnostics/parfum_default_mappings.csv`, and the broader inventory is saved to `results/diagnostics/input_inventory.csv`.
 
-Important availability convention: the ParFUM thermal-availability input is treated as a technical-availability benchmark, not as final market-eligible gas capacity. The Stage 1 baseline now uses `registered_available_capacity` as the configured gas-capacity basis: capacity of outage-registered gas units net of reported outages. The baseline capacity adjustment is implemented explicitly inside `Startup_costs`.
+Important availability convention: the ParFUM thermal-availability input is treated as a technical-availability benchmark, not as final market-eligible dispatch capacity. The Stage 1 baseline now uses the active technology profile's configured capacity basis. For gas, hard coal, and lignite this is `production_unit_available_capacity`: ENTSO-E 14.1.B production-unit capacity net of registered outage unavailability when those outage events are available. The baseline capacity adjustment is implemented explicitly inside `Startup_costs`.
 
 ## Market-Eligible Gas Capacity
 
@@ -316,7 +321,7 @@ Available capacity-basis options are:
 - `saved_available_capacity`: use the saved absolute outage-based availability from the thermal-availability pipeline
 - `registered_available_capacity`: use capacity of outage-registered gas units net of reported outages, if normalized outage events are configured
 - `registered_capacity`: use the installed capacity of outage-registered gas units, if normalized outage events are configured
-- `production_unit_capacity`: use ENTSO-E `14.1.B` installed capacity per gas production unit
+- `production_unit_capacity`: use ENTSO-E `14.1.B` installed capacity per production unit
 - `production_unit_available_capacity`: use ENTSO-E `14.1.B` production-unit capacity net of registered outage unavailability, if outage events are available
 
 The default `capacity_adjustment` is implemented inside `Startup_costs`, not imported from ParFUM. It uses an empirical peak envelope of observed gas generation plus a configurable margin to cap the configured capacity basis:
@@ -348,20 +353,27 @@ The raw outage-based availability and the adjusted capacity are both saved in `c
 
 Diagnostics are written to `results/diagnostics/gas_capacity_adjustment_summary.csv`, `results/diagnostics/gas_availability_candidates_summary.csv`, and `results/diagnostics/gas_availability_source_comparison_2023_2025_summer.csv`. This design keeps the capacity question explicit instead of silently assuming all installed gas capacity is flexible market capacity.
 
-To fetch and inspect a small ENTSO-E gas outage and `14.1.B` production-unit capacity sample directly inside `Startup_costs`, run:
+To fetch and inspect a small ENTSO-E outage and `14.1.B` production-unit capacity sample directly inside `Startup_costs`, run:
 
 ```powershell
-python -B scripts/09_fetch_gas_outage_availability.py --smoke-test
+python -B scripts/09_fetch_gas_outage_availability.py --all-technologies --smoke-test
 ```
 
-This creates:
+Smoke fetches write `_smoke.csv` files and do not overwrite the full capacity artifacts. To refresh only 14.1.B capacity for all configured technologies over the project period, run:
 
-- `data/external/entsoe_gas_outages_raw.csv`
-- `data/external/entsoe_gas_outages_normalized.csv`
-- `data/processed/gas_registered_availability.csv`
+```powershell
+python -B scripts/09_fetch_gas_outage_availability.py --all-technologies --only-production-unit-capacity
+```
+
+The full 14.1.B outputs are technology-specific:
+
 - `data/external/entsoe_gas_production_unit_capacity_units.csv`
 - `data/processed/gas_production_unit_capacity.csv`
-- `results/diagnostics/gas_outage_api_fetch_report.csv`
+- `data/external/entsoe_hard_coal_production_unit_capacity_units.csv`
+- `data/processed/hard_coal_production_unit_capacity.csv`
+- `data/external/entsoe_lignite_production_unit_capacity_units.csv`
+- `data/processed/lignite_production_unit_capacity.csv`
+- `results/diagnostics/thermal_outage_api_fetch_report.csv`
 
 The empirical capacity cap should be treated as an estimable or sensitivity-tested object, not as a final truth. Future versions should compare this approach with plant-status information from administrative sources, reserve classifications, CHP/autoproducer flags, and plant-level availability or generation data.
 
@@ -468,9 +480,10 @@ Only run the full Stage 1 calibration after the smoke test passes:
 python -B scripts/00_run_stage1.py --full-run
 ```
 
-Without `--smoke-test` or `--full-run`, the Stage 1 runner refuses to start.
-The sensitivity script also refuses large production runs unless `--full-run`
-is passed explicitly.
+Without `--smoke-test` or `--full-run`, the Stage 1 runner uses
+`stage1_run.mode` from `config/config.yaml`. The sensitivity script itself
+still refuses large production runs unless `--full-run` is passed explicitly by
+the runner or from the command line.
 The full Stage 1 report is written to
 `results/reports/stage1_calibration_report.md`.
 
@@ -487,7 +500,6 @@ Processed data:
 - `data/processed/dispatch.csv`
 - `data/processed/dispatch_rule_diagnostics.csv`
 - `data/processed/dp_value_diagnostics.csv` when `dispatch.rule: "finite_horizon_dp"`
-- `data/processed/block_economics.csv` only when `dispatch.rule: "blockwise_heuristic"`
 - `data/processed/dispatch_comparison.csv`
 
 The dispatch and comparison outputs include dynamic gas-state variables prepared for later ParFUM coupling:

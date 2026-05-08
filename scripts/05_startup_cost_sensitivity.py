@@ -50,6 +50,13 @@ def main() -> None:
     must_run = pd.read_csv(processed_csv(paths, "must_run", args.smoke_test), parse_dates=["DateTime"]).set_index("DateTime")
     efficiency_classes = pd.read_csv(processed_csv(paths, "efficiency_classes", args.smoke_test))
     class_capacity = pd.read_csv(processed_csv(paths, "class_capacity", args.smoke_test), parse_dates=["DateTime"]).set_index(["DateTime", "class_id"])
+    logger.info(
+        "Loaded inputs: dataset_rows=%s must_run_rows=%s classes=%s class_capacity_rows=%s.",
+        len(dataset),
+        len(must_run),
+        len(efficiency_classes),
+        len(class_capacity),
+    )
 
     dataset_sample = sample_from_config(dataset, config["sample"])
     must_run_sample = must_run["must_run_preferred"].reindex(dataset_sample.index)
@@ -61,6 +68,14 @@ def main() -> None:
     rho = build_rho_series(dataset_sample.index, config) if price_mode == "local_price_impact" else None
     if price_mode == "local_price_impact":
         logger.info("local_price_impact settings: %s", local_config)
+    logger.info(
+        "Sample selected: first=%s last=%s rows=%s years=%s summer_only=%s.",
+        dataset_sample.index.min(),
+        dataset_sample.index.max(),
+        len(dataset_sample),
+        config.get("sample", {}).get("years"),
+        config.get("sample", {}).get("restrict_to_summer"),
+    )
 
     flexible_inputs = build_flexible_generation_inputs(
         dataset_sample,
@@ -69,6 +84,22 @@ def main() -> None:
         must_run=must_run_sample,
     )
     filtered_capacity = class_capacity.loc[class_capacity.index.get_level_values("DateTime").isin(dataset_sample.index)]
+    logger.info(
+        "Flexible input means: observed=%.1f MW must_run=%.1f MW available=%.1f MW flexible_capacity=%.1f MW.",
+        float(flexible_inputs["observed_gas_generation"].mean()),
+        float(flexible_inputs["estimated_must_run_generation"].mean()),
+        float(flexible_inputs["available_gas_capacity"].mean()),
+        float(flexible_inputs["flexible_available_gas_capacity"].mean()),
+    )
+    logger.info(
+        "Dispatch parameters: rule=%s initial_online_state=%s horizon_hours=%s discount_factor=%s terminal_value=%s drop_last_incomplete_horizon=%s.",
+        dispatch_rule,
+        dispatch.get("initial_online_state", 0),
+        dispatch.get("forecast_horizon_hours", 24),
+        dispatch.get("discount_factor", 1.0),
+        dispatch.get("terminal_value", "zero"),
+        dispatch.get("drop_last_incomplete_horizon", True),
+    )
 
     grid = startup_cost_grid_from_config(config)
     log_run_context(
@@ -160,6 +191,9 @@ def main() -> None:
         index=False,
     )
     logger.info("Best start-up costs:\n%s", best[["selection_metric", "startup_cost_per_mw"]].to_string(index=False))
+    logger.info("Sensitivity diagnostics saved to %s.", paths.results_diagnostics / ("sensitivity_run_diagnostics_smoke.csv" if args.smoke_test else "sensitivity_run_diagnostics.csv"))
+    logger.info("Stage 1 tables: %s", stage1_outputs["stage1_sensitivity"].parent)
+    logger.info("Stage 1 figures: %s", stage1_outputs["stage1_figures"])
     logger.info("Stage 1 report: %s", stage1_outputs["stage1_report"])
 
 def _ensure_smoke_inputs(config: dict, paths, logger) -> None:

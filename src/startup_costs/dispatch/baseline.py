@@ -5,14 +5,12 @@ from __future__ import annotations
 import pandas as pd
 
 from startup_costs.data.generation import build_flexible_generation_inputs
-from startup_costs.dispatch.blockwise_dispatch import run_blockwise_dispatch
 from startup_costs.dispatch.finite_horizon_dp import (
     run_finite_horizon_dp_dispatch,
     run_static_merit_order_dispatch,
     validate_dispatch_rule,
 )
 from startup_costs.dispatch.rolling_horizon_dp import run_rolling_horizon_dp_dispatch
-from startup_costs.dispatch.rolling_startup_heuristic import run_rolling_startup_heuristic_dispatch
 
 
 def run_exogenous_price_baseline(
@@ -78,24 +76,11 @@ def run_exogenous_price_baseline(
             action_price_mso=action_price_mso,
             action_price_full=action_price_full,
         )
-    elif rule == "rolling_startup_heuristic":
-        dispatch, rule_diagnostics = run_rolling_startup_heuristic_dispatch(
-            **common_kwargs,
-            initial_online_state=initial_online_state,
-            forecast_horizon_hours=forecast_horizon_hours,
-            discount_factor=discount_factor,
-            drop_last_incomplete_horizon=drop_last_incomplete_horizon,
-        )
     elif rule == "finite_horizon_dp":
         dispatch, rule_diagnostics = run_finite_horizon_dp_dispatch(
             **common_kwargs,
             initial_online_state=initial_online_state,
         )
-    elif rule == "blockwise_heuristic":
-        dispatch, rule_diagnostics = run_blockwise_dispatch(**common_kwargs)
-        dispatch["dispatch_rule"] = rule
-        if not rule_diagnostics.empty:
-            rule_diagnostics["dispatch_rule"] = rule
     elif rule == "static_merit_order":
         dispatch, rule_diagnostics = run_static_merit_order_dispatch(**common_kwargs)
     else:
@@ -123,7 +108,7 @@ def build_dispatch_comparison(
     comparison["price"] = df[price_col]
     comparison["fuel_cost"] = df[fuel_cost_col]
     comparison["price_endogeneity_mode"] = dispatch["price_mode"].iloc[0] if "price_mode" in dispatch else "baseline"
-    comparison["dispatch_rule"] = dispatch["dispatch_rule"].iloc[0] if "dispatch_rule" in dispatch else "blockwise_heuristic"
+    comparison["dispatch_rule"] = dispatch["dispatch_rule"].iloc[0] if "dispatch_rule" in dispatch else "unknown"
     comparison["simulated_flexible_gas_generation"] = simulated_flexible
     comparison["simulated_total_gas_generation"] = (
         comparison["estimated_must_run_generation"] + comparison["simulated_flexible_gas_generation"]
