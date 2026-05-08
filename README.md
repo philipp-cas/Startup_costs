@@ -213,14 +213,42 @@ This is an ex-post approximation: stay online at minimum load if preserving the 
 
 ## Running the Workflow
 
-Run scripts from the project root. The fourth script still has the historical name `04_run_exogenous_price_dispatch.py`, but it now reads `methodology.price_endogeneity_mode` from the config and can run the implemented price modes.
+Run Stage 1 from the project root with one orchestrator script. All substantive
+methodological choices remain in `config/config.yaml`; the command only chooses
+smoke mode or the full Stage 1 run.
 
 ```powershell
-python -B scripts/01_build_dataset.py
-python -B scripts/02_estimate_must_run.py
-python -B scripts/03_build_synthetic_fleet.py
-python -B scripts/04_run_exogenous_price_dispatch.py
-python -B scripts/05_startup_cost_sensitivity.py --full-run
+python -B scripts/00_run_stage1.py --smoke-test
+```
+
+Run the full historical calibration only after the smoke run passes:
+
+```powershell
+python -B scripts/00_run_stage1.py --full-run
+```
+
+The runner executes the Stage 1 scripts in order:
+
+```text
+01_build_dataset.py
+02_estimate_must_run.py
+03_build_synthetic_fleet.py
+05_startup_cost_sensitivity.py
+```
+
+The optional single-parameter dispatch script can also be included:
+
+```powershell
+python -B scripts/00_run_stage1.py --smoke-test --include-single-dispatch
+```
+
+For advanced debugging, the scripts can still be run step by step:
+
+```powershell
+python -B scripts/01_build_dataset.py --smoke-test
+python -B scripts/02_estimate_must_run.py --smoke-test
+python -B scripts/03_build_synthetic_fleet.py --smoke-test
+python -B scripts/05_startup_cost_sensitivity.py --smoke-test
 ```
 
 Use the inspection scripts if the ParFUM data mapping still needs to be checked:
@@ -407,15 +435,20 @@ Direct ParFUM execution is not attempted yet. The files and diagnostics are inte
 
 ## Development and Smoke Tests
 
-Use smoke tests while developing. Smoke mode uses a short summer week, 10 efficiency classes, and a three-point start-up cost grid so the workflow checks file loading, must-run handling, fleet construction, dispatch logic, metrics, outputs, plots, and diagnostics without running the full calibration.
+Use smoke tests while developing. Smoke mode is configured in `config/config.yaml`
+under `development.smoke_test`. The current detailed smoke setting uses June
+2024, 20 efficiency classes, a 24-hour rolling horizon, and a small start-up
+cost grid so the workflow checks file loading, must-run handling, fleet
+construction, dispatch logic, metrics, outputs, plots, and diagnostics without
+running the full calibration.
 
 Recommended development command:
 
 ```powershell
-python -B scripts/05_startup_cost_sensitivity.py --smoke-test
+python -B scripts/00_run_stage1.py --smoke-test
 ```
 
-The sensitivity script can create missing smoke inputs automatically and writes smoke outputs with a `_smoke` suffix.
+The Stage 1 runner writes smoke outputs with a `_smoke` suffix.
 It also writes a Stage 1 smoke package under `results/tables/stage1_calibration/smoke/`,
 `results/figures/stage1_calibration/smoke/`, and
 `results/reports/stage1_calibration_report_smoke.md`.
@@ -426,18 +459,18 @@ Optional step-by-step smoke workflow:
 python -B scripts/01_build_dataset.py --smoke-test
 python -B scripts/02_estimate_must_run.py --smoke-test
 python -B scripts/03_build_synthetic_fleet.py --smoke-test
-python -B scripts/04_run_exogenous_price_dispatch.py --smoke-test
 python -B scripts/05_startup_cost_sensitivity.py --smoke-test
-python -B scripts/06_prepare_parfum_coupling.py --smoke-test
 ```
 
-Only run the full sensitivity after the smoke test passes:
+Only run the full Stage 1 calibration after the smoke test passes:
 
 ```powershell
-python -B scripts/05_startup_cost_sensitivity.py --full-run
+python -B scripts/00_run_stage1.py --full-run
 ```
 
-Without `--smoke-test` or `--full-run`, the sensitivity script refuses large production runs instead of starting them silently.
+Without `--smoke-test` or `--full-run`, the Stage 1 runner refuses to start.
+The sensitivity script also refuses large production runs unless `--full-run`
+is passed explicitly.
 The full Stage 1 report is written to
 `results/reports/stage1_calibration_report.md`.
 

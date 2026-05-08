@@ -8,6 +8,8 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 from startup_costs.dispatch.baseline import run_exogenous_price_baseline
 from startup_costs.estimation.loss_functions import generation_error_metrics
@@ -42,11 +44,10 @@ def write_stage1_calibration_outputs(
     coupling should transfer the calibrated rule and parameters and recompute
     states recursively inside the fundamental-model workflow.
     """
-    table_dir = _stage1_dir(paths.results_tables, smoke_test)
-    figure_dir = _stage1_dir(paths.results_figures, smoke_test)
-    report_path = paths.results_reports / (
-        "stage1_calibration_report_smoke.md" if smoke_test else "stage1_calibration_report.md"
-    )
+    case_name = _case_name(config, smoke_test)
+    table_dir = _stage1_dir(paths.results_tables, smoke_test, case_name)
+    figure_dir = _stage1_dir(paths.results_figures, smoke_test, case_name)
+    report_path = _stage1_report_path(paths.results_reports, smoke_test, case_name)
     for directory in [table_dir, figure_dir, report_path.parent]:
         directory.mkdir(parents=True, exist_ok=True)
 
@@ -123,6 +124,11 @@ def write_stage1_calibration_outputs(
         static_comparison,
         figure_dir / "observed_vs_simulated_total_gas_generation_with_static.png",
     )
+    _plot_average_hourly_total_generation(
+        metric_comparison,
+        static_comparison,
+        figure_dir / "average_hourly_total_gas_generation_profile.png",
+    )
     _plot_analysis_period_generation_capacity(
         metric_comparison,
         static_comparison,
@@ -135,6 +141,15 @@ def write_stage1_calibration_outputs(
     _plot_start_shutdown_grid(sensitivity, figure_dir / "starts_shutdowns_over_startup_cost_grid.png")
     _plot_state_heatmap(dispatch, figure_dir / "state_heatmap_representative_week.png")
     _plot_capacity_basis(_build_capacity_basis_diagnostics(dataset_sample, flexible_inputs), figure_dir / "capacity_basis_diagnostics.png")
+    _write_interactive_stage1_figures(
+        sensitivity=sensitivity,
+        primary_row=primary_row,
+        metric_comparison=metric_comparison,
+        static_comparison=static_comparison,
+        dispatch=dispatch,
+        capacity=_build_capacity_basis_diagnostics(dataset_sample, flexible_inputs),
+        figure_dir=figure_dir,
+    )
 
     _write_report(
         path=report_path,
@@ -148,6 +163,7 @@ def write_stage1_calibration_outputs(
         price_mode=price_mode,
         dispatch_rule=dispatch_rule,
         smoke_test=smoke_test,
+        case_name=case_name,
     )
 
     return {
@@ -159,9 +175,25 @@ def write_stage1_calibration_outputs(
     }
 
 
-def _stage1_dir(base: Path, smoke_test: bool) -> Path:
+def _stage1_dir(base: Path, smoke_test: bool, case_name: str) -> Path:
     path = base / "stage1_calibration"
-    return path / "smoke" if smoke_test else path
+    if smoke_test:
+        path = path / "smoke"
+    return path / case_name
+
+
+def _stage1_report_path(base: Path, smoke_test: bool, case_name: str) -> Path:
+    suffix = "_smoke" if smoke_test else ""
+    return base / "stage1_calibration" / case_name / f"stage1_calibration_report{suffix}.md"
+
+
+def _case_name(config: dict[str, Any], smoke_test: bool) -> str:
+    configured = str(config.get("stage1_run", {}).get("case_name", "")).strip()
+    if not configured:
+        configured = "smoke" if smoke_test else "full"
+    safe = "".join(char if char.isalnum() or char in {"-", "_"} else "_" for char in configured)
+    safe = safe.strip("._-")
+    return safe or ("smoke" if smoke_test else "full")
 
 
 def _primary_best_row(best_parameters: pd.DataFrame, primary_objective: str) -> pd.Series:
@@ -386,6 +418,22 @@ def _plot_total_generation_with_static(
     _savefig(fig, output_path)
 
 
+def _plot_average_hourly_total_generation(
+    comparison: pd.DataFrame,
+    static_comparison: pd.DataFrame | None,
+    output_path: Path,
+) -> None:
+    profile = _average_hourly_total_generation_profile(comparison, static_comparison)
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    profile.plot(ax=ax, marker="o", linewidth=1.4)
+    ax.set_xlabel("Hour of day")
+    ax.set_ylabel("Average generation MW")
+    ax.set_title("Average hourly total gas generation profile")
+    ax.set_xticks(range(24))
+    ax.grid(True, alpha=0.3)
+    _savefig(fig, output_path)
+
+
 def _plot_analysis_period_generation_capacity(
     comparison: pd.DataFrame,
     static_comparison: pd.DataFrame | None,
@@ -526,9 +574,335 @@ def _plot_capacity_basis(capacity: pd.DataFrame, output_path: Path) -> None:
     _savefig(fig, output_path)
 
 
+def _write_interactive_stage1_figures(
+    *,
+    sensitivity: pd.DataFrame,
+    primary_row: pd.Series,
+    metric_comparison: pd.DataFrame,
+    static_comparison: pd.DataFrame | None,
+    dispatch: pd.DataFrame,
+    capacity: pd.DataFrame,
+    figure_dir: Path,
+) -> None:
+    """Write interactive HTML versions of the main Stage 1 diagnostics."""
+    figure_dir.mkdir(parents=True, exist_ok=True)
+    _html_objective_curve(sensitivity, primary_row, figure_dir / "objective_curve.html")
+    _html_flexible_timeseries(
+        metric_comparison,
+        static_comparison,
+        figure_dir / "observed_vs_simulated_flexible_generation.html",
+    )
+    _html_total_generation(
+        metric_comparison,
+        static_comparison,
+        figure_dir / "observed_vs_simulated_total_gas_generation_with_static.html",
+    )
+    _html_average_hourly_total_generation(
+        metric_comparison,
+        static_comparison,
+        figure_dir / "average_hourly_total_gas_generation_profile.html",
+    )
+    _html_generation_capacity(
+        metric_comparison,
+        static_comparison,
+        figure_dir / "analysis_period_generation_capacity_comparison.html",
+    )
+    _html_residuals(metric_comparison, figure_dir / "flexible_generation_residuals.html")
+    _html_scatter(metric_comparison, figure_dir / "observed_vs_simulated_flexible_scatter.html")
+    _html_state_grid(sensitivity, figure_dir / "state_shares_over_startup_cost_grid.html")
+    _html_start_shutdown_grid(sensitivity, figure_dir / "starts_shutdowns_over_startup_cost_grid.html")
+    _html_state_heatmap(dispatch, figure_dir / "state_heatmap_representative_week.html")
+    _html_capacity_basis(capacity, figure_dir / "capacity_basis_diagnostics.html")
+
+
+def _html_objective_curve(sensitivity: pd.DataFrame, primary_row: pd.Series, output_path: Path) -> None:
+    fig = make_subplots(specs=[[{"secondary_y": True}]])
+    fig.add_trace(
+        go.Scatter(
+            x=sensitivity["startup_cost_per_mw"],
+            y=sensitivity["RMSE"],
+            mode="lines+markers",
+            name="RMSE",
+            customdata=sensitivity[["MAE", "bias", "total_abs_MWh"]].to_numpy(),
+            hovertemplate=(
+                "startup_cost=%{x}<br>RMSE=%{y:.1f} MW"
+                "<br>MAE=%{customdata[0]:.1f} MW"
+                "<br>bias=%{customdata[1]:.1f} MW"
+                "<br>total_abs_MWh=%{customdata[2]:,.0f}<extra></extra>"
+            ),
+        ),
+        secondary_y=False,
+    )
+    if "nrmse" in sensitivity:
+        fig.add_trace(
+            go.Scatter(
+                x=sensitivity["startup_cost_per_mw"],
+                y=sensitivity["nrmse"],
+                mode="lines+markers",
+                name="NRMSE",
+                hovertemplate="startup_cost=%{x}<br>NRMSE=%{y:.4f}<extra></extra>",
+            ),
+            secondary_y=True,
+        )
+    best_sc = float(primary_row["startup_cost_per_mw"])
+    fig.add_vline(x=best_sc, line_dash="dash", line_color="black")
+    fig.update_layout(title="Stage 1 objective curve", hovermode="x unified")
+    fig.update_xaxes(title_text="startup_cost_per_mw")
+    fig.update_yaxes(title_text="RMSE MW", secondary_y=False)
+    fig.update_yaxes(title_text="NRMSE", secondary_y=True)
+    _write_html(fig, output_path)
+
+
+def _html_flexible_timeseries(
+    comparison: pd.DataFrame,
+    static_comparison: pd.DataFrame | None,
+    output_path: Path,
+) -> None:
+    data = comparison[["observed_flexible_gas_generation", "simulated_flexible_gas_generation"]].copy()
+    data = data.rename(columns={"simulated_flexible_gas_generation": "rolling_horizon_dp_flexible_generation"})
+    if static_comparison is not None:
+        data["static_merit_order_flexible_generation"] = static_comparison.reindex(comparison.index)[
+            "simulated_flexible_gas_generation"
+        ]
+    fig = _line_figure(data, "Observed vs simulated flexible gas generation")
+    _write_html(fig, output_path)
+
+
+def _html_total_generation(
+    comparison: pd.DataFrame,
+    static_comparison: pd.DataFrame | None,
+    output_path: Path,
+) -> None:
+    data = comparison[["observed_gas_generation", "simulated_total_gas_generation"]].copy()
+    data = data.rename(columns={"simulated_total_gas_generation": "rolling_horizon_dp_total_generation"})
+    if static_comparison is not None:
+        data["static_merit_order_total_generation"] = static_comparison.reindex(comparison.index)[
+            "simulated_total_gas_generation"
+        ]
+    fig = _line_figure(data, "Actual gas generation vs rolling DP and static merit order")
+    _write_html(fig, output_path)
+
+
+def _html_average_hourly_total_generation(
+    comparison: pd.DataFrame,
+    static_comparison: pd.DataFrame | None,
+    output_path: Path,
+) -> None:
+    profile = _average_hourly_total_generation_profile(comparison, static_comparison)
+    fig = go.Figure()
+    for column in profile.columns:
+        fig.add_trace(
+            go.Scatter(
+                x=profile.index,
+                y=profile[column],
+                mode="lines+markers",
+                name=column,
+                hovertemplate="hour=%{x}<br>" + column + "=%{y:.1f} MW<extra></extra>",
+            )
+        )
+    fig.update_layout(
+        title="Average hourly total gas generation profile",
+        xaxis_title="Hour of day",
+        yaxis_title="Average generation MW",
+        hovermode="x unified",
+    )
+    fig.update_xaxes(tickmode="linear", tick0=0, dtick=1)
+    _write_html(fig, output_path)
+
+
+def _html_generation_capacity(
+    comparison: pd.DataFrame,
+    static_comparison: pd.DataFrame | None,
+    output_path: Path,
+) -> None:
+    columns = ["observed_gas_generation", "simulated_total_gas_generation"]
+    if "available_gas_capacity" in comparison.columns:
+        columns.append("available_gas_capacity")
+    if "flexible_available_gas_capacity" in comparison.columns:
+        columns.append("flexible_available_gas_capacity")
+    data = comparison[columns].copy()
+    data = data.rename(
+        columns={
+            "observed_gas_generation": "actual_gas_generation",
+            "simulated_total_gas_generation": "rolling_horizon_dp_total_generation",
+            "available_gas_capacity": "available_gas_capacity_used",
+            "flexible_available_gas_capacity": "flexible_available_capacity",
+        }
+    )
+    if static_comparison is not None:
+        data["static_merit_order_total_generation"] = static_comparison.reindex(comparison.index)[
+            "simulated_total_gas_generation"
+        ]
+    fig = _line_figure(data, "Analysis period: actual gas generation, dispatch, and availability")
+    _write_html(fig, output_path)
+
+
+def _html_residuals(comparison: pd.DataFrame, output_path: Path) -> None:
+    residual = (
+        comparison["observed_flexible_gas_generation"]
+        - comparison["simulated_flexible_gas_generation"]
+    ).to_frame("observed_minus_simulated_flexible_MW")
+    fig = _line_figure(residual, "Flexible generation residuals")
+    fig.add_hline(y=0, line_color="black", line_width=1)
+    _write_html(fig, output_path)
+
+
+def _html_scatter(comparison: pd.DataFrame, output_path: Path) -> None:
+    observed = comparison["observed_flexible_gas_generation"]
+    simulated = comparison["simulated_flexible_gas_generation"]
+    residual = observed - simulated
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scattergl(
+            x=observed,
+            y=simulated,
+            mode="markers",
+            name="hour",
+            marker={"size": 5, "opacity": 0.45},
+            customdata=np.column_stack([comparison.index.astype(str), residual.to_numpy()]),
+            hovertemplate=(
+                "%{customdata[0]}<br>observed=%{x:.1f} MW"
+                "<br>simulated=%{y:.1f} MW"
+                "<br>residual=%{customdata[1]:.1f} MW<extra></extra>"
+            ),
+        )
+    )
+    limit = float(max(observed.max(), simulated.max()))
+    fig.add_trace(
+        go.Scatter(
+            x=[0, limit],
+            y=[0, limit],
+            mode="lines",
+            name="1:1",
+            line={"color": "black", "dash": "dash"},
+            hoverinfo="skip",
+        )
+    )
+    fig.update_layout(
+        title="Observed vs simulated flexible generation",
+        xaxis_title="Observed flexible generation MW",
+        yaxis_title="Simulated flexible generation MW",
+    )
+    _write_html(fig, output_path)
+
+
+def _html_state_grid(sensitivity: pd.DataFrame, output_path: Path) -> None:
+    columns = [column for column in ["OFF_share", "ON_MSO_share", "ON_FULL_share"] if column in sensitivity.columns]
+    if not columns:
+        return
+    fig = _line_figure(sensitivity.set_index("startup_cost_per_mw")[columns], "State shares over startup-cost grid")
+    fig.update_xaxes(title_text="startup_cost_per_mw")
+    fig.update_yaxes(title_text="Share of class-hours")
+    _write_html(fig, output_path)
+
+
+def _html_start_shutdown_grid(sensitivity: pd.DataFrame, output_path: Path) -> None:
+    columns = [column for column in ["total_starts", "total_shutdowns"] if column in sensitivity.columns]
+    if not columns:
+        return
+    fig = _line_figure(sensitivity.set_index("startup_cost_per_mw")[columns], "Starts and shutdowns over startup-cost grid")
+    fig.update_xaxes(title_text="startup_cost_per_mw")
+    fig.update_yaxes(title_text="Count")
+    _write_html(fig, output_path)
+
+
+def _html_state_heatmap(dispatch: pd.DataFrame, output_path: Path) -> None:
+    week_index = dispatch.index.get_level_values("DateTime")
+    selected = dispatch.loc[week_index < week_index.min() + pd.Timedelta(days=7)].reset_index()
+    if selected.empty:
+        return
+    order = selected.groupby("class_id")["eta_full"].first().sort_values().index
+    matrix = selected.pivot(index="DateTime", columns="class_id", values="state").reindex(columns=order)
+    codes = matrix.apply(lambda column: column.map({"OFF": 0, "ON_MSO": 1, "ON_FULL": 2})).astype(float)
+    fig = go.Figure(
+        data=go.Heatmap(
+            z=codes.T,
+            x=codes.index,
+            y=[str(value) for value in codes.columns],
+            zmin=0,
+            zmax=2,
+            colorscale=[[0.0, "#2f3b52"], [0.5, "#2b8cbe"], [1.0, "#f6c85f"]],
+            colorbar={"tickvals": [0, 1, 2], "ticktext": ["OFF", "ON_MSO", "ON_FULL"]},
+            hovertemplate="DateTime=%{x}<br>class=%{y}<br>state_code=%{z}<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        title="Representative week: dispatch states by efficiency class",
+        xaxis_title="Hour",
+        yaxis_title="Class ordered by eta_full",
+    )
+    _write_html(fig, output_path)
+
+
+def _html_capacity_basis(capacity: pd.DataFrame, output_path: Path) -> None:
+    columns = [
+        column
+        for column in [
+            "observed_gas_generation",
+            "estimated_must_run_generation",
+            "observed_flexible_gas_generation",
+            "gas_avail_used_for_dispatch_MW",
+            "flexible_available_gas_capacity",
+            "gas_capacity_basis_MW",
+            "gas_technical_avail_MW",
+            "raw_installed_capacity_MW",
+        ]
+        if column in capacity.columns
+    ]
+    if not columns:
+        return
+    fig = _line_figure(capacity[columns], "Stage 1 gas capacity basis and flexible generation inputs")
+    _write_html(fig, output_path)
+
+
+def _line_figure(data: pd.DataFrame, title: str) -> go.Figure:
+    fig = go.Figure()
+    for column in data.columns:
+        fig.add_trace(
+            go.Scattergl(
+                x=data.index,
+                y=data[column],
+                mode="lines",
+                name=column,
+                hovertemplate="%{x}<br>" + column + "=%{y:.1f} MW<extra></extra>",
+            )
+        )
+    fig.update_layout(
+        title=title,
+        xaxis_title="DateTime",
+        yaxis_title="MW",
+        hovermode="x unified",
+        legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "left", "x": 0},
+    )
+    fig.update_xaxes(rangeslider={"visible": True})
+    return fig
+
+
+def _average_hourly_total_generation_profile(
+    comparison: pd.DataFrame,
+    static_comparison: pd.DataFrame | None,
+) -> pd.DataFrame:
+    data = comparison[["observed_gas_generation", "simulated_total_gas_generation"]].copy()
+    data = data.rename(
+        columns={
+            "observed_gas_generation": "historical_total_generation",
+            "simulated_total_gas_generation": "rolling_horizon_dp_total_generation",
+        }
+    )
+    if static_comparison is not None:
+        data["static_merit_order_total_generation"] = static_comparison.reindex(comparison.index)[
+            "simulated_total_gas_generation"
+        ]
+    profile = data.groupby(data.index.hour).mean(numeric_only=True)
+    return profile.reindex(range(24))
+
+
+def _write_html(fig: go.Figure, output_path: Path) -> None:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.write_html(output_path, include_plotlyjs="cdn", full_html=True)
+
+
 def _manageable_timeseries(data: pd.DataFrame) -> pd.DataFrame:
-    if len(data) > 1000:
-        return data.resample("d").mean(numeric_only=True)
     return data
 
 
@@ -552,6 +926,7 @@ def _write_report(
     price_mode: str,
     dispatch_rule: str,
     smoke_test: bool,
+    case_name: str,
 ) -> None:
     sample = config["sample"]
     fleet = config["fleet"]
@@ -567,6 +942,8 @@ def _write_report(
 
     lines = [
         "# Stage 1 Calibration Report",
+        "",
+        f"Case name: `{case_name}`.",
         "",
         f"Run type: {'smoke test' if smoke_test else 'full Stage 1 calibration'}.",
         "",
@@ -642,6 +1019,7 @@ def _write_report(
         "",
         f"- Tables: `{table_dir}`",
         f"- Figures: `{figure_dir}`",
+        f"- Interactive HTML figures: `{figure_dir}`",
         f"- Sensitivity rows: {len(sensitivity)}",
         "",
         "## Caveats",

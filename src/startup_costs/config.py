@@ -40,4 +40,3 @@ def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
 def get_config_value(config: dict[str, Any], section: str, key: str, default: Any = None) -> Any:
     """Read a nested config value with an explicit default."""
     return config.get(section, {}).get(key, default)
-

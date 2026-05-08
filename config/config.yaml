@@ -5,6 +5,15 @@ project:
   start_date: "2023-01-01"
   end_date: "2025-12-31"
 
+stage1_run:
+  case_name: "full-run_eta_min_0.4_n_classes_50"
+  mode: "full-run"
+  # options:
+  #   smoke-test
+  #   full-run
+  skip_data_prep: false
+  include_single_dispatch: false
+
 paths:
   parfum_repo: "C:/Users/Philipp.Castro/OneDrive - Universitaet Duisburg-Essen/Dokumente/Git/ParFUM_FeVEA"
   project_root: "C:/Users/Philipp.Castro/OneDrive - Universitaet Duisburg-Essen/Dokumente/Git/Startup_costs"
@@ -51,8 +60,8 @@ fuel_costs:
   gas_co2_t_per_mwh_th: 0.20196
 
 capacity_adjustment:
-  enabled: true
-  method: "empirical_peak_envelope"
+  enabled: false
+  method: "none"
   # options:
   #   none
   #   empirical_peak_envelope
@@ -79,7 +88,7 @@ gas_availability:
   enabled: true
   production_type: "Fossil Gas"
   map_code: "DE_LU"
-  capacity_basis: "registered_available_capacity"
+  capacity_basis: "production_unit_available_capacity"
   # options:
   #   canonical_technical
   #   saved_available_capacity
@@ -199,8 +208,8 @@ must_run:
     future_train_years: [2023, 2024, 2025]
 
 fleet:
-  n_classes: 100
-  eta_min: 0.33333333
+  n_classes: 50
+  eta_min: 0.4
   eta_max: 0.60
   delta_eta_mso: 0.06
   mso_frac: 0.30
@@ -218,7 +227,7 @@ dispatch:
   discount_factor: 1.0
   terminal_value: "zero"
   drop_last_incomplete_horizon: true
-  startup_cost_per_mw: 200.0
+  startup_cost_per_mw: 100.0
   price_col: "da_price"
   fuel_cost_col: "gas_mc"
   availability_col: "gas_avail"
@@ -226,12 +235,12 @@ dispatch:
 
 estimation:
   startup_cost_grid_min: 0
-  startup_cost_grid_max: 1000
-  startup_cost_grid_step: 25
+  startup_cost_grid_max: 200
+  startup_cost_grid_step: 20
   primary_objective: "rmse"
   compare_against: "flexible_generation"
 
 sample:
-  years: [2023, 2024, 2025]
+  years: [2024]
   restrict_to_summer: true
   summer_months: [5, 6, 7, 8]
