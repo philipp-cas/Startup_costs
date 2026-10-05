@@ -1,0 +1,984 @@
+{
+  "source_fingerprint": "df16e40054d0a1d8769b2aa2f8aeaab6db7a9d8a6a9516a915036e45a53ad499",
+  "online_threshold_mw": 10,
+  "same_primary_mask": true,
+  "marginal_markup_excluded_from_startup_charge": true,
+  "efficiency_minimum_equals_full_minus_10_percentage_points": true,
+  "full_year_perfect_foresight": true,
+  "post_hoc_analysis": true,
+  "h1_h2_comparison": "Temporal stability only: 2024 was already inspected. Not an untouched validation set.",
+  "scenarios": [
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.58_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.58_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.58_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.58_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.58_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.56_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.56_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.56_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.56_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.56_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.54_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.54_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.54_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.54_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.54_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.52_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.52_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.52_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.52_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.52_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 5.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.00_adder5"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 5.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.25_adder5"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 5.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.50_adder5"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 5.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s1.00_adder5"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 10.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.00_adder10"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 10.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.25_adder10"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 10.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.50_adder10"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 10.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s1.00_adder10"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 20.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.00_adder20"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 20.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.25_adder20"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 20.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.50_adder20"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 20.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s1.00_adder20"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 30.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.00_adder30"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 30.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.25_adder30"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 30.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.50_adder30"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 30.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s1.00_adder30"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 40.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.00_adder40"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 40.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.25_adder40"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 40.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s0.50_adder40"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 40.0,
+      "scenario": "unrestricted_eta0.60_mso0.30_s1.00_adder40"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.2,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.20_s0.25_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.2,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.20_s0.50_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.2,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.20_s1.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.4,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.40_s0.25_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.4,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.40_s0.50_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.4,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.40_s1.00_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.5,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.50_s0.25_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.5,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.50_s0.50_adder0"
+    },
+    {
+      "mode": "unrestricted",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.5,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "unrestricted_eta0.60_mso0.50_s1.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.58_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.58_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.58_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.58_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.58,
+      "efficiency_minimum": 0.48,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.58_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.56_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.56_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.56_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.56_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.56,
+      "efficiency_minimum": 0.46,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.56_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.54_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.54_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.54_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.54_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.54,
+      "efficiency_minimum": 0.44,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.54_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.52_mso0.30_s0.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.52_mso0.30_s0.25_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.52_mso0.30_s0.50_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 0.75,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.52_mso0.30_s0.75_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.52,
+      "efficiency_minimum": 0.42,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.52_mso0.30_s1.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 5.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.00_adder5"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 5.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.25_adder5"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 5.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.50_adder5"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 5.0,
+      "scenario": "mso_eta0.60_mso0.30_s1.00_adder5"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 10.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.00_adder10"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 10.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.25_adder10"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 10.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.50_adder10"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 10.0,
+      "scenario": "mso_eta0.60_mso0.30_s1.00_adder10"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 20.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.00_adder20"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 20.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.25_adder20"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 20.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.50_adder20"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 20.0,
+      "scenario": "mso_eta0.60_mso0.30_s1.00_adder20"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 30.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.00_adder30"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 30.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.25_adder30"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 30.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.50_adder30"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 30.0,
+      "scenario": "mso_eta0.60_mso0.30_s1.00_adder30"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.0,
+      "operating_markup_eur_per_mwh": 40.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.00_adder40"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 40.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.25_adder40"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 40.0,
+      "scenario": "mso_eta0.60_mso0.30_s0.50_adder40"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.3,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 40.0,
+      "scenario": "mso_eta0.60_mso0.30_s1.00_adder40"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.2,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.20_s0.25_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.2,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.20_s0.50_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.2,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.20_s1.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.4,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.40_s0.25_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.4,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.40_s0.50_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.4,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.40_s1.00_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.5,
+      "startup_hours": 0.25,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.50_s0.25_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.5,
+      "startup_hours": 0.5,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.50_s0.50_adder0"
+    },
+    {
+      "mode": "mso",
+      "efficiency_full": 0.6,
+      "efficiency_minimum": 0.5,
+      "mso": 0.5,
+      "startup_hours": 1.0,
+      "operating_markup_eur_per_mwh": 0.0,
+      "scenario": "mso_eta0.60_mso0.50_s1.00_adder0"
+    }
+  ]
+}

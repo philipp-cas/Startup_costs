@@ -1,0 +1,55 @@
+{
+  "efficiency_full": 0.6,
+  "efficiency_minimum": 0.5,
+  "mso": 0.3,
+  "online_adder": 12,
+  "startup_hours": [
+    0,
+    0.5
+  ],
+  "selection": "All seven plants: complete 3-36h no-start-cost ON runs suppressed with S=.5; 12h valid context on both sides; operating surplus positive but below start charge. Benefit: observed OFF throughout. Counterexample: observed ON >=80% of event. Select maximum normalized error reduction and maximum worsening respectively.",
+  "interpretation": "Selected contrasting mechanisms, not representative periods. Surplus is for the rejected no-start-cost schedule, not an inferred real operator profit.",
+  "events": [
+    {
+      "kind": "benefit",
+      "unit_id": "11WD7KWKN-20-EEW",
+      "unit_name": "Knapsack 2",
+      "capacity_mw": 426.0,
+      "start": 8238,
+      "end": 8252,
+      "window_start": 8226,
+      "window_end": 8264,
+      "event_start_utc": "2024-12-09 06:00:00+00:00",
+      "event_end_utc": "2024-12-09 20:00:00+00:00",
+      "hours": 14,
+      "observed_online_hours": 0,
+      "reduction_absolute_error_capacity_hours": 12.600000000000001,
+      "operating_surplus_eur_per_mw": 26.783402813186807,
+      "start_cost_eur_per_mw": 53.27160366300367
+    },
+    {
+      "kind": "counterexample",
+      "unit_id": "11WD2IRG4000061X",
+      "unit_name": "Irsching 4",
+      "capacity_mw": 576.0,
+      "start": 8654,
+      "end": 8663,
+      "window_start": 8642,
+      "window_end": 8675,
+      "event_start_utc": "2024-12-26 14:00:00+00:00",
+      "event_end_utc": "2024-12-26 23:00:00+00:00",
+      "hours": 9,
+      "observed_online_hours": 9,
+      "reduction_absolute_error_capacity_hours": -7.057725694444445,
+      "operating_surplus_eur_per_mw": 33.29788135531129,
+      "start_cost_eur_per_mw": 54.7306423992674
+    }
+  ],
+  "source_sha256": {
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a",
+    "ramp_optimization.py": "ff83fb74bf9f908877ccbb9f82b6a58053eaaede6237697179d861782659d03b",
+    "fixed_parameters.py": "b2e0551f221034abf7313bbd97f6a7f01f33969fc5286bb1807091bedf61ee46"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "unit": {
+    "unit_id": "11WD2IRG4000061X",
+    "name": "Irsching 4",
+    "nominal_capacity_mw": 576.0,
+    "minimum_load_mw": 172.79999999999998,
+    "efficiency_full": 0.6,
+    "efficiency_minimum": 0.5
+  },
+  "original_parameters": {
+    "description": "User-prescribed common technical assumptions, fixed before this annual comparison. No fitting to observed generation. Installed capacities from the supplied block metadata for 2024.",
+    "thermal_cost_column": "gas_ttf_including_co2_eur_per_mwh_th",
+    "efficiency_full": 0.6,
+    "minimum_load_fraction": 0.3,
+    "efficiency_minimum": 0.5,
+    "startup_full_load_hours": 1.0,
+    "startup_cost_rule": "One hour of full-load operating costs at the fuel and CO2 prices of the start hour, including variable O&M. Based on installed MW, independent of temporary derating and model step length.",
+    "variable_om_eur_per_mwh": 2.0,
+    "initial_online": 0,
+    "boundary_hours_excluded_each_side": 24,
+    "units": [
+      {
+        "unit_id": "11WD2IRG4000061X",
+        "name": "Irsching 4",
+        "nominal_capacity_mw": 576.0
+      },
+      {
+        "unit_id": "11WD2IRG5000062N",
+        "name": "Irsching 5",
+        "nominal_capacity_mw": 846.0
+      },
+      {
+        "unit_id": "11WD7HERD2G-H6-X",
+        "name": "Herdecke 6",
+        "nominal_capacity_mw": 424.0
+      },
+      {
+        "unit_id": "11WD7KWHU1GBL10E",
+        "name": "Hamm-Uentrop Block 10",
+        "nominal_capacity_mw": 425.0
+      },
+      {
+        "unit_id": "11WD7KWHU1GBL20B",
+        "name": "Hamm-Uentrop Block 20",
+        "nominal_capacity_mw": 425.0
+      },
+      {
+        "unit_id": "11WD7KWKN-KW-EEN",
+        "name": "Knapsack 1",
+        "nominal_capacity_mw": 784.0
+      },
+      {
+        "unit_id": "11WD7KWKN-20-EEW",
+        "name": "Knapsack 2",
+        "nominal_capacity_mw": 426.0
+      }
+    ]
+  },
+  "mso_fractions": [
+    0.3,
+    0.4,
+    0.5
+  ],
+  "startup_full_load_hours": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "online_threshold_mw": 10.0,
+  "sample": "unchanged saved primary mask",
+  "optimization_hours": 8784,
+  "efficiency_at_each_new_mso": 0.5,
+  "efficiency_full": 0.6,
+  "cost_curve_recomputed_per_mso": true,
+  "perfect_foresight": true,
+  "post_hoc_sensitivity_not_independent_validation": true,
+  "source_sha256": {
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a",
+    "optimization.py": "f5825818bf541357a3377488fe00207ab724db043e9f86d1d195e725557d472e",
+    "fixed_parameters.py": "b2e0551f221034abf7313bbd97f6a7f01f33969fc5286bb1807091bedf61ee46",
+    "sensitivity_irsching4_2024.py": "3164351f98754ca281d10f1972c6d965c8e0b6bf4ad405d001f52cc2b359ca58"
+  }
+}

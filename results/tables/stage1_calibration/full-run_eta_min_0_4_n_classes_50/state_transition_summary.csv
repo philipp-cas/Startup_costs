@@ -1,0 +1,7 @@
+transition,count
+OFF -> OFF,113158
+OFF -> ON_MSO,7
+OFF -> ON_FULL,2048
+ON -> OFF,2055
+ON -> ON_MSO,8722
+ON -> ON_FULL,21610

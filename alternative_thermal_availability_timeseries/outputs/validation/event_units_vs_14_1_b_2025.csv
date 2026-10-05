@@ -1,0 +1,10 @@
+technology,comparison,unit_count,capacity_mw
+gas,event_units_present_in_2025_14_1_b_ids,51,15685.0
+gas,event_units_not_found_in_2025_14_1_b_ids,4,1394.0
+gas,active_2025_14_1_b_generation_or_production_unit_ids,99,35497.399999999994
+hard_coal,event_units_present_in_2025_14_1_b_ids,27,11998.1
+hard_coal,event_units_not_found_in_2025_14_1_b_ids,11,4451.0
+hard_coal,active_2025_14_1_b_generation_or_production_unit_ids,50,24368.199999999997
+lignite,event_units_present_in_2025_14_1_b_ids,23,14522.0
+lignite,event_units_not_found_in_2025_14_1_b_ids,8,3595.0
+lignite,active_2025_14_1_b_generation_or_production_unit_ids,31,31316.0

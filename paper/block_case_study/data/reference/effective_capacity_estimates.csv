@@ -1,0 +1,8 @@
+BlockID,BlockName,Country,FuelGroup,RunName,RunStart,RunEnd,EIC,EIC_strategy,ValidObservations
+11WD2IRG4000061X,Irsching 4_DE,DE,gas_the,full_window,2019-01-01,2024-12-31 23:00:00,590.13,last,52584
+11WD2IRG5000062N,Irsching 5_DE,DE,gas_the,full_window,2019-01-01,2024-12-31 23:00:00,833.45,last,52583
+11WD7HERD2G-H6-X,Herdecke 6_DE,DE,gas_the,full_window,2019-01-01,2024-12-31 23:00:00,421.15,last,50708
+11WD7KWHU1GBL10E,Hamm-Uentrop Block 10_DE,DE,gas_the,full_window,2019-01-01,2024-12-31 23:00:00,409.7,last,52608
+11WD7KWHU1GBL20B,Hamm-Uentrop Block 20_DE,DE,gas_the,full_window,2019-01-01,2024-12-31 23:00:00,464.35,last,52608
+11WD7KWKN-20-EEW,Knapsack 2_DE,DE,gas_the,full_window,2019-01-01,2024-12-31 23:00:00,433.3,last,52608
+11WD7KWKN-KW-EEN,Knapsack 1_DE,DE,gas_the,full_window,2019-01-01,2024-12-31 23:00:00,882.1,last,52608

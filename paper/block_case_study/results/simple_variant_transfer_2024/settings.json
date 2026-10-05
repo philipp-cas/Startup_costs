@@ -1,0 +1,34 @@
+{
+  "year": 2024,
+  "configuration": {
+    "efficiency_full": 0.6,
+    "efficiency_minimum": 0.5,
+    "minimum_load_fraction": 0.3,
+    "pmax_fraction": 1.0,
+    "startup_full_load_hours": 0.5,
+    "online_adder_eur_per_installed_mw_hour": 6.0,
+    "variable_om_eur_per_mwh": 2.0,
+    "transition": "OFF -> MSO -> MAX; MAX -> MSO -> OFF; forced outages can interrupt",
+    "minimum_up_down": "No additional minimum run/off times",
+    "horizon": "8784h perfect foresight"
+  },
+  "baseline": "Saved original with startup: S=1h, no additional online cost, direct transitions; original no-start benchmark also included",
+  "startup_cost_basis": "Nominal full-load fuel/CO2 + original 2 EUR/MWh variable O&M; extra online surcharge is NOT added to start charge",
+  "evaluation": "Identical saved primary mask per unit; hard >=10MW; starts only on adjacent valid hours; missing generation never filled",
+  "profit_normalization": "EUR per MW installed capacity, including during outages",
+  "no_refitting": true,
+  "irsching4": "Included only as a reference/reproduction check, excluded from six-unit aggregate",
+  "interpretation": "Cross-unit transfer on already studied 2024 data, not independent temporal validation or causal startup-cost identification",
+  "source_sha256": {
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a"
+  },
+  "summary": {
+    "other_units": 6,
+    "improved_vs_original_with_startup": 6,
+    "startup_improves_within_simple": 1,
+    "pooled_unit_hour_mae_original_mw": 170.47416543937163,
+    "pooled_unit_hour_mae_simple_mw": 103.63596276575657
+  }
+}

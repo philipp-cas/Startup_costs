@@ -1,0 +1,6 @@
+technology,production_type,generation_rows,generation_max_mw,capacity_mean_mw
+gas,Fossil Gas,280512,20270.31,32820.04555441479
+nuclear,Nuclear unspecified,280512,9527.63,6435.260095824778
+hard_coal,Fossil Hard coal,280512,17443.25,21004.148716632448
+lignite,Fossil Brown coal/Lignite,280512,17559.54,19226.996184120464
+fossil_oil,Fossil Oil,280512,1356.46,4532.927970568103

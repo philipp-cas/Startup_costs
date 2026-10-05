@@ -1,0 +1,87 @@
+{
+  "source_sha256": {
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a",
+    "optimization.py": "f5825818bf541357a3377488fe00207ab724db043e9f86d1d195e725557d472e",
+    "ramp_optimization.py": "ff83fb74bf9f908877ccbb9f82b6a58053eaaede6237697179d861782659d03b",
+    "fixed_parameters.py": "b2e0551f221034abf7313bbd97f6a7f01f33969fc5286bb1807091bedf61ee46",
+    "sensitivity_irsching4_2024.py": "3164351f98754ca281d10f1972c6d965c8e0b6bf4ad405d001f52cc2b359ca58"
+  },
+  "fixed_parameters": {
+    "efficiency_full": 0.6,
+    "efficiency_minimum": 0.5,
+    "mso": 0.3,
+    "startup_full_load_hours": 0.5,
+    "transition": "startup_shutdown_mso",
+    "pmax": 1.0
+  },
+  "surcharge_units": "EUR per MW installed capacity per ON hour; excluded from start-cost basis",
+  "core": [
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0
+  ],
+  "extension_rule": "Try 18 then 24 only when previous upper edge is best and last step improved MAE by >1%",
+  "refinement": "At most one whole-EUR midpoint towards better neighboring point; no guarantee of global optimum",
+  "decisions": [
+    {
+      "unit_id": "11WD2IRG4000061X",
+      "extensions": [],
+      "midpoint": null
+    },
+    {
+      "unit_id": "11WD2IRG5000062N",
+      "extensions": [
+        18.0
+      ],
+      "midpoint": 10.0
+    },
+    {
+      "unit_id": "11WD7HERD2G-H6-X",
+      "extensions": [
+        18.0,
+        24.0
+      ],
+      "midpoint": 15.0
+    },
+    {
+      "unit_id": "11WD7KWHU1GBL10E",
+      "extensions": [
+        18.0,
+        24.0
+      ],
+      "midpoint": 21.0
+    },
+    {
+      "unit_id": "11WD7KWHU1GBL20B",
+      "extensions": [
+        18.0,
+        24.0
+      ],
+      "midpoint": 21.0
+    },
+    {
+      "unit_id": "11WD7KWKN-KW-EEN",
+      "extensions": [
+        18.0,
+        24.0
+      ],
+      "midpoint": 21.0
+    },
+    {
+      "unit_id": "11WD7KWKN-20-EEW",
+      "extensions": [
+        18.0
+      ],
+      "midpoint": 15.0
+    }
+  ],
+  "new_optimization_runs": 37,
+  "total_points": 56,
+  "common_cost_comparison": "Equal unit weights, MAE normalized by installed capacity; same common grid only",
+  "scoring": "Saved primary mask per unit, 10 MW threshold, 2024 whole year; missing generation remains unknown",
+  "interpretation": "Post-hoc conditional cost sensitivity; best tested point is not an identified physical cost or independent validation"
+}

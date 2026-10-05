@@ -1,0 +1,6 @@
+category,hours,observed_off_hours,delta_mae_mw
+additional_online,202,125,3.9658092533823277
+additional_offline,38,23,-0.867512944713546
+both_online_lower_output,48,24,-1.831050609654251
+both_online_higher_output,0,0,0.0
+unchanged,5699,3807,0.0

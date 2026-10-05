@@ -1,0 +1,8 @@
+unit_id,unit_name,selected_startup_eur_per_mw,selected_startup_eur_per_start,training_mae_mw,training_valid_hours,training_observed_starts,near_best_min_eur_per_mw,near_best_max_eur_per_mw,selection_note,test_initial_online,test_initial_state_source
+11WD2IRG4000061X,Irsching 4,0.0,0.0,123.59985016481869,3337,73,0.0,0.0,S=0 ausgewählt; kein positiver Startkostenparameter nach diesem Kriterium,0,observed state at end of training window
+11WD2IRG5000062N,Irsching 5,100.0,84600.0,137.7403082064612,2693,44,100.0,120.0,inneres Gridoptimum; mehrere nahezu gleich gute Gridwerte,0,observed state at end of training window
+11WD7HERD2G-H6-X,Herdecke 6,0.0,0.0,117.41380633530775,3883,79,0.0,0.0,S=0 ausgewählt; kein positiver Startkostenparameter nach diesem Kriterium,0,observed state at end of training window
+11WD7KWHU1GBL20B,Hamm-Uentrop Block 20,0.0,0.0,138.23614020950845,2482,31,0.0,0.0,S=0 ausgewählt; kein positiver Startkostenparameter nach diesem Kriterium,0,observed state at end of training window
+11WD7KWKN-20-EEW,Knapsack 2,400.0,170400.0,116.62773471145563,2322,59,400.0,400.0,Optimum am oberen Gridrand; keine abgeschlossene Parameterbestimmung,0,observed state at end of training window
+11WD7KWHU1GBL10E,Hamm-Uentrop Block 10,,,,0,0,,,Keine gültigen Trainingsstunden; S nicht kalibrierbar,0,observed state at end of training window
+11WD7KWKN-KW-EEN,Knapsack 1,160.0,125440.0,238.80944808231993,1069,15,160.0,180.0,inneres Gridoptimum; mehrere nahezu gleich gute Gridwerte,0,observed state at end of training window

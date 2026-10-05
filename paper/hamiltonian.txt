@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{bbm}
+\usepackage{mathtools}
+
+\begin{document}
+
+\section{Hamiltonian control setting}
+Let $x(t)$ be a state variable and $u(t) = [u_1(t),u_2(t),u_3(t)]^T$ be a vector of control variables. 
+Furthermore, let the following dynamical system be given:
+\begin{align*}
+    \dot{x}(t) = f(x(t),u(t),t)
+\end{align*}
+Denote by $I(x(t),u(t),t)$ the performance index. Then, the goal is to find $u$ such that the 
+following expression is maximised:
+\begin{align*}
+    \max_{u(t)} \int_{t_0}^{t_1} I(x(t),u(t),t) dt 
+\end{align*}
+For this purpose we consider the control Hamiltonian $H$ as an auxiliary function
+\begin{align*}
+    H(x(t),u(t),t) = I(x(t),u(t),t) + \lambda f(x(t),u(t),t)
+\end{align*}
+and get the following first-order conditions in addition to observance of the state dynamics
+\begin{enumerate}
+    \item $\partial_u H = 0$
+    \item $\dot{\lambda}(t) = - [I_x(x(t),u(t),t) + \lambda f_x(x(t),u(t),t)] $
+\end{enumerate}
+
+\section{Defining optimal plant operation as a control problem}
+Objective function
+\begin{align*}
+    \max_{u(t)} \int_{t_0}^{t_1} \pi(x(t),u(t),t) dt 
+\end{align*}
+with 
+\begin{itemize}
+    \item $\pi(x(t),u(t),t)$ the instantaneous profit
+    \item $x(t)$ the state variable reflecting the on-off status
+    \item $u(t)$ a three-element vector of control variables, $u(t)=[o(t),u_S(t),u_D(t)]^T$
+    \item $o(t)$ the (relative) output level
+    \item $u_D(t)$ the start control
+    \item $u_D(t)$ the stop control
+\end{itemize}
+The profit function is given by
+\begin{align}
+    \pi(x(t),u(t),t)=(p(t)-c)u(t)-bx(t)-u_S(t)S 
+\end{align}
+The state dynamics is described by
+\begin{align}
+    \dot{x}(t)=u_S(t)-u_D(t) 
+\end{align}
+Additionally, the following constraints apply
+\begin{align}
+    1-x(t)\geq 0 \quad  (\mu_{Xup}) \label{cstr1}\\
+    x(t)\geq 0 \quad (\mu_{Xlo}) \\
+    x(t)-o(t)\geq 0 \quad (\mu_{Oup}) \\
+    o(t)\geq \alpha x(t) \quad (\mu_{Olo})  \\
+    M-u_S(t)\geq 0 \quad (\mu_{Sup}) \\
+    u_S(t)\geq 0   \quad (\mu_{Slo})\\
+    M-u_D(t)\geq 0 \quad (\mu_{Dup}) \\
+    u_D(t)\geq 0  \quad (\mu_{Dlo}) 
+\end{align}
+The Hamiltonian then writes
+\begin{align}
+ H &= (p(t)-c)u(t) -bx(t)-Su_S(t) + \lambda(t)(u_S(t) - u_D(t)) 
+\end{align} 
+Augmenting it to a Lagrangian, we get:
+\begin{align}
+ L &= (p(t)-c)o(t) -bx(t)-Su_S(t) + \lambda(t)(u_S(t) - u_D(t)) \\
+ &+ \mu_{Xup}(t)(1-x(t)) + \mu_{Xlo}(t)x(t) + \mu_{Oup}(t)(x(t)-o(t)) + \mu_{Olo}(t)(o(t)-\alpha x(t)) \\ 
+ &+ \mu_{Sup}(t)(1-u_S(t))+ \mu_{Slo}(t)u_S(t) + \mu_{Dup}(t)(M-u_D(t)) + \mu_{Dlo}(t)u_D(t) 
+\end{align} 
+
+Then the following expressions for the partial derivatives are obtained:
+\begin{align}
+    \partial_o L = p(t) - c - \mu_{Oup}(t) + \mu_{Olo}(t) \\  
+    \partial_{u_S} L = -S + \lambda(t) - \mu_{Sup}(t) + \mu_{Slo}(t) \\
+    \partial_{u_D} L = - \lambda(t) - \mu_{Dup}(t) + \mu_{Dlo}(t) \\
+    \dot{x}(t) = u_S-u_D  \\
+    \dot{\lambda}(t) = -(-b - \mu_{Xup}(t) + \mu_{Xlo}(t)+\mu_{Oup}(t) -\alpha \mu_{Olo}(t) )
+\end{align}
+$\lambda(t)$ is the forward looking value of being online. If it gets negative, the derivative with respect to $u_D$ turns positive $\Rightarrow$ this describes an incentive to turn of the power plant. 
+
+If there is no upper bound to $u_D$, the derivative can not be brought to 0 in that case, that is the shut-down is immediate - until the lower bound for $x=0$ is reached (in infinitesimal time). Then $\lambda = 0$ or a strictly positive $\mu_{Olo}(t)$ to ensure equilibrium.
+
+For starting up, a similar logic applies: yet $\lambda(t)$ has to exceed the start-up costs $S$, before the power-plant is turned on - again immediately to the upper bound $x=1$, unless there is an upper bound on the start-up speed.
+
+What happens with lambda as long as the power plant is turned off? Does it remain zero (value of being turned on/ option being exercised) or does it get negative? $\Rightarrow$ to be seen in the next section
+
+\section{Complementary slackness conditions}
+The complementary slackness are related to the constraints (3) to (10):
+\begin{align}
+    1-x(t)\geq 0 \quad \perp \quad \mu_{Xup}(t)\geq 0 \\
+    x(t)\geq 0 \quad \perp \quad \mu_{Xlo}(t)\geq 0 \\
+    x(t)-o(t)\geq 0 \quad \perp \quad \mu_{Oup}(t)\geq 0 \\
+    o(t)\geq \alpha x(t) \quad \perp \quad \mu_{Olo}(t)\geq 0  \\
+    M-u_S(t)\geq 0 \quad \perp \quad \mu_{Sup}(t)\geq 0 \\
+    u_S(t)\geq 0   \quad \perp \quad \mu_{Slo}(t)\geq 0 \\
+    M-u_D(t)\geq 0 \quad \perp \quad \mu_{Dup}(t)\geq 0 \\
+    u_D(t)\geq 0  \quad \perp \quad \mu_{Dlo}(t)\geq 0
+\end{align}
+Additionally (or primarily), the first-order conditions for the Hamiltonian apply: 
+\begin{align}
+    p(t) - c - \mu_{Oup}(t) + \mu_{Olo}(t) 
+    %\geq 0 \quad \perp \quad o(t)\geq 0 \\
+    = 0 \quad \forall t \in [T_0 T_f] \setminus  \{ t_i \| i\in \{1,...,n\} \} \\  
+    -S + \lambda(t) - \mu_{Sup}(t) + \mu_{Slo}(t) 
+    %\geq 0 \quad \perp \quad u_S(t)\geq 0 \\
+    =0 \quad \forall t \in [T_0 T_f] \setminus  \{ t_i \| i\in \{1,...,n\} \}  \\
+     - \lambda(t) - \mu_{Dup}(t) + \mu_{Dlo}(t) 
+     %\geq 0 \quad \perp \quad u_D(t)\geq 0 \\
+     =0 \quad \forall t \in [T_0 T_f] \setminus  \{ t_i \| i\in \{1,...,n\} \} \\
+    \dot{x}(t) = u_S-u_D  \quad \forall t \in [T_0 T_f] \setminus  \{ t_i \| i\in \{1,...,n\} \} \\
+    \dot{\lambda}(t) = -(-b - \mu_{Xup}(t) + \mu_{Xlo}(t)+\mu_{Oup}(t) -\alpha \mu_{Olo}(t) )\quad \forall t \in [T_0 T_f] \setminus  \{ t_i \| i\in \{1,...,n\} \} 
+\end{align}
+
+Relevant cases:
+\begin{enumerate}
+    \item $\mu_{Oup}>0$ \\
+    $\Rightarrow o(t)=x(t)$ \\
+    $\Rightarrow \mu_{Olo}=0$ \\
+    $\Rightarrow \mu_{Oup}(t)=p(t) - c $ 
+    \item $\mu_{Olo}>0$ \\
+    $\Rightarrow o(t)=\alpha x(t)$ \\
+    $\Rightarrow \mu_{Oup}=0$ \\
+    $\Rightarrow \mu_{Olo}(t)=c-p(t)$ \\
+    $\Rightarrow \dot{\lambda}(t) = -(\alpha(p(t)-c)-b - \mu_{Xup}(t) + \mu_{Xlo}(t)$ 
+    \item $\mu_{Xup}>0$ \\
+    $\Rightarrow x(t)=1$ \\
+    $\Rightarrow \mu_{Xlo}=0$ \\
+    $\Rightarrow \dot{\lambda}(t) = b + (c - p(t))\cdot(\mathbbm{1}_{\mu_{Oup}>0}+\alpha\mathbbm{1}_{\mu_{Olo}>0}) - \mu_{Xup}(t)$ 
+    \item $\mu_{Xlo}>0$ \\
+    $\Rightarrow x(t)=0$ \\
+    $\Rightarrow \mu_{Xup}=0$ \\
+    $\Rightarrow$ in principle, both $\mu_{Oup}>0$ and $\mu_{Olo}>0$ might apply since upper bound and lower bound are identical\\
+    $\Rightarrow \dot{\lambda}(t) = b + (c - p(t))\cdot(\mathbbm{1}_{\mu_{Oup}>0}+\alpha\mathbbm{1}_{\mu_{Olo}>0}) + \mu_{Xlo}(t)$ 
+    
+\end{enumerate}
+
+Relevant cases regarding state variable $x(t)$ and control variable $o(t)$:
+\begin{enumerate}
+    \item $x(t)=o(t)=1$ \\
+    $\Rightarrow \dot{\lambda}(t) = b + c - p(t) - \mu_{Xup}(t)$
+    \item $x(t)=1 \wedge o(t)=\alpha x(t)$ \\
+    $\Rightarrow \dot{\lambda}(t) = b + \alpha(c - p(t)) - \mu_{Xup}(t)$
+    \item $x(t)=o(t)=0$ \\
+    $\Rightarrow \dot{\lambda}(t) = b + (c - p(t))\cdot(\mathbbm{1}_{\mu_{Oup}>0}+\alpha\mathbbm{1}_{\mu_{Olo}>0}) + \mu_{Xlo}(t)$
+\end{enumerate}
+
+Sketch of the dynamics:
+$\lambda(t)$ describes the value, the unit would currently generate if it were operating ($x(t)=1$) - until the next shutdown of the unit.
+If $p(t)-c-b \geq 0$, this value decreases over time, as less value remains until the next shutdown.
+The shutdown happens at time $t_i$ when $\lambda(t_i)=0$, cf. partial derivative with respect to $u_D$. Or rather one must say, the value $\lambda(t_{i-1})$ at the preceding startup $t_{i-1}$ is adjusted such that the condition $\lambda(t_i)=0$ is met. At the same time $t_i$, the condition $ b + c − p(t) = 0$ must hold and the derivative $\dot{\lambda}(t_i)$ must change from negative to positive. The positive sign means that as time progresses, fewer unprofitable hours lie ahead... 
+
+The other way round, a similar logic applies: at the moment $t_{i-1}$ of turning on the unit, the condition $ b + c − p(t) = 0$ must hold and the derivative $\dot{\lambda}(t_{i-1})$ must change from positive to negative. At the same time, $\lambda(t_{i-1})$ must reach the threshold value $S$. 
+
+At both tipping points, a jump in $\lambda(t_i)$ occurs, which may be described by
+\begin{align}
+t_{i-1}: \lambda(t_{i-1}) = S \rightarrow \lambda(t_{i-1}) = \lambda(t_{i})-\int_{t_{i-1}}^{t_i}{\dot{\lambda}(t) dt} S\\
+t_i: \lambda(t_{i}) = 0 \rightarrow \lambda(t_{i}) = \lambda(t_{i+1})-\int_{t_{i}}^{t_{i+1}}{\dot{\lambda}(t) dt} 
+\end{align}
+In the first case, the jump must be upwards: the value of the on-status after turning on must exceed the startup cost.
+In the second case, the jump must be downwards: the losses incurred during the low-price period must exceed the startup costs, otherwise continued operation at minimum stable operation would be the better choice.
+If such a persistence of the status is the better choice, then there is no jump in $\lambda(t)$ and the function is continuous.
+In fact, the optimal control may be obtained by backward induction, yet the operation states at $t_{i}$ are only final if the preceding tipping point $t_{i-1}$ has been unambiguously identified. 
+
+This may be further worked out: ... [tbc]
+
+\section{Endogenous prices}
+Here some qualitative considerations to start with.
+Key setting: power plants are characterized by four parameters
+\begin{enumerate}
+    \item $c$ - marginal generation cost for operating power plant
+    \item $b$ - idle generation cost (cost of keeping plant operating) 
+    \item $S$ - startup cost
+    \item $\alpha$ - minimum stable operation limit
+\end{enumerate}
+Key assumption: homogeneous ordering of power plants according to the three cost parameters
+I.e., a unique merit exists, or equivalently:
+\begin{enumerate}
+    \item $c(K)$ is a strictly monotonically increasing function of the capacity (merit-order rank) $K$
+    \item $b(K)$ is a strictly monotonically increasing function of the capacity (merit-order rank) $K$
+    \item $S(K)$ is a strictly monotonically increasing function of the capacity (merit-order rank) $K$
+\end{enumerate}
+For $\alpha(K)$, the impact is not as clear, hence we assume a constant value to start with.
+At a local minimum, the value $R^{min}$ of the residual load is attained. If $R^{min}$ is smaller than $\alpha \cdot X(t)$, the price will be partly set by renewable curtailment  
+For the total loss of the marginal unit $K^m$ we get
+\begin{align}
+    L=\int_{t_0^{swap}}^{t_1^{swap}}{[(c(K^m)+b(K^m)-p(t))] dt}
+\end{align}
+For the corresponding prices, we have:
+\begin{equation}
+    p(t)=p(R(t))=\begin{cases} c\left(\frac{R}{\alpha} \right) &  iff \quad R \geq \alpha X^{min} \\ 
+        -c^{curt}\left(R-\alpha X^{min} \right) & iff \quad R < \alpha X^{min}   \end{cases} 
+\end{equation}
+ 
+Assuming linear functions for $R(t)$, we may write:
+\begin{align}
+    R(t)=\begin{cases} X^{min}-(t-t_0^{swap}\cdot m_1 & iff \quad t \leq t^{min} \\ 
+        X^{min}-(t_1^{swap}-t)\cdot m_2 & iff \quad t > t^{min}  \end{cases} 
+ \end{align}
+
+
+\section{Choosing output level facing Startup costs}
+
+The context of interest is that of a plant owner choosing a level of output facing exogeneous 
+price levels as well as marginal, operating and startup costs. These are denoted by $p(t), c, b$ and
+$S$ respectively. In this case the state variable 
+$x(t)\in[0,1]$ represents the on/off status of the plant. Here the controls are 
+$[u(t),u_S(t),u_D]$, where $u(t)\in[\alpha x(t),x(t)],\forall t$ is the relative level of output
+and $u_S(t),u_D(t)\in [0,\infty), \forall t$
+represent the choice to startup and to decrease output level below MSO $\alpha$ respectively. We refine these previous bounds to 
+$u_S(t)\in [0,(1-u(t))M),u_D(t)\in [0,u(t)M), \forall t$, where $M>0$ is a large constant. This way, we avoid dealing with $\infty$ and 
+incorporate the fact that we cannot decrease output when off and cannot startup when already on.
+This interaction is governed by $\dot{x}(t) = u_S(t) - u_D(t)$. Together with the performance index
+$I = (p(t)-c)u(t) -bx(t)-u_S(t)S$, which simply represents the operating profit, we can view the 
+proble in light of the Hamiltonian control setting set up above. Adding the constraints on 
+$x(t),u(t)$ yields the following Hamiltonian:
+\begin{align*}
+    H &= (p(t)-c)u(t) -bx(t)-u_S(t)S + \lambda(u_S(t) - u_D(t)) + \mu_1(t)(x(t)-u(t)) \\
+    &+ \mu_2(t)(u(t)-\alpha x(t)) + \mu_3(t)(1-x(t)) + \mu_4(t)x(t) + \mu_5(t)u_S(t) \\
+    &+ \mu_6(t)u_D(t) + \mu_7(t)((1-u(t))M-u_S(t)) + \mu_8(t) (u(t)M-u_D(t))
+\end{align*} 
+together with the following expressions for the partial derivatives and the costate:
+\begin{enumerate}
+    \item $\partial_u H = p(t) - c - \mu_1(t)\mathbbm{1}_P(t) + \mu_2(t)\mathbbm{1}_L(t) - M\mu_7(t)\mathbbm{1}_{S_1}(t) + M\mu_8(t)\mathbbm{1}_{D_1}(t)$ 
+    \item $\partial_{u_S} H = -S + \lambda(t) + \mu_5(t)\mathbbm{1}_{S_0}(t) - \mu_7(t)\mathbbm{1}_{S_1}(t)$
+    \item $\partial_{u_D} H = - \lambda(t) + \mu_6(t)\mathbbm{1}_{D_0}(t) - \mu_8(t)\mathbbm{1}_{D_1}(t)$
+    \item $\dot{x}(t) = u_S-u_D$
+    \item $\dot{\lambda}(t) = b - \mu_1(t)\mathbbm{1}_P(t) + \alpha \mu_2(t)\mathbbm{1}_P(t) + \mu_3(t)\mathbbm{1}_N(t) - \mu_4(t)\mathbbm{1}_F(t) $
+\end{enumerate}
+Let us define the following abbreviations for the events of interest: \newline
+$P \coloneqq \{t\in[t_0,t_1]:p(t)\geq c+b\}$, $L \coloneqq \{t\in[t_0,t_1]:p(t)<c+b\}$, 
+$N \coloneqq \{t\in[t_0,t_1]:x(t)=1\}$, $F \coloneqq \{t\in[t_0,t_1]:x(t)=0\}$,
+$D_i \coloneqq \{t\in[t_0,t_1]:u_D(t)=iM\}$, $F \coloneqq \{t\in[t_0,t_1]:u_S(t)=(1-i)M\}$, and
+$A \coloneqq \{t\in[t_0,t_1]:\int_{P_1}(p(t)-c) - bdt > S \text{ for the first profitable inteval } P_1 \text{ after t}\}$  \newline
+Keeping in mind to ensure the common complementary slackness condition $\mu(t)g(x(t),u(t),t)=0$ in optimality, for $\mu\geq0$ and a 
+constraint $g\leq0$, we define the $\mu_i$ as:
+\begin{align*}
+    \mu_1(t) &= (p(t)-c)\mathbbm{1}_P(t)  \\
+    \mu_2(t) &= (c-p)\mathbbm{1}_L(t)\\
+    \mu_3(t) &= (p(t)-c - b)\mathbbm{1}_N(t)\mathbbm{1}_P(t)\\
+    \mu_4(t) &= (\alpha(c-p(t)) + b)\mathbbm{1}_F(t)\mathbbm{1}_L(t)\\
+    \mu_5(t) &= -2\lambda(t)\mathbbm{1}_{S_0}(t)\mathbbm{1}_F(t)\mathbbm{1}_P(t)\\
+    \mu_6(t) &= S\mathbbm{1}_A(t)\mathbbm{1}_{D_0}(t)\mathbbm{1}_N(t)\mathbbm{1}_L(t)\\
+    \mu_7(t) &= \lambda(t)\mathbbm{1}_{S_1}\mathbbm{1}_N(t)\mathbbm{1}_L(t)\\
+    \mu_8(t) &= (-\lambda(t)+m)\mathbbm{1}_{D_1}(t)\mathbbm{1}_F(t)\mathbbm{1}_P(t),\\
+\end{align*}
+where $m>0$ is a number chosen to be sufficiently small. \newline
+These choices result in the following behaviours:
+\begin{enumerate}
+    \item If $P,N$ hold, then $\lambda(t)=0,\partial_{u_D} H=0, \partial_{u_S} H < 0, \partial_u H =0$ $\rightarrow$ no shutdown
+    \item If $P,F$ hold, then $\lambda(t)=\int_{t_0}^{t_1} b - (p(t)-c)dt,\partial_{u_D} H<0, \partial_{u_S} H > 0$ iff 
+    $\int_{t_0}^{t_1} ((p(t)-c)-b)\mathbbm{1}_P(t)dt > S,\partial_u H >0$ $\rightarrow$ startup if profitable
+    \item If $L,F$ hold, then $\lambda(t)=0,\partial_{u_D} H=0, \partial_{u_S} H < 0, \partial_u H =0$ $\rightarrow$ no startup
+    \item If $L,N$ hold, then $\lambda(t)=\int_{t_0}^{t_1} (\alpha(c-p(t))+b)\mathbbm{1}_L(t)dt,\partial_{u_D} H>0$ iff 
+    $\int_{t_0}^{t_1} (\alpha(c-p(t))+b)\mathbbm{1}_L(t)dt<S\mathbbm{1}_A(t),\partial_u H <0$ $\rightarrow$ shut down if profitable
+\end{enumerate}
+
+\section*{Acknowledgement}
+We gratefully acknowledge funding by ...
+
+\end{document}

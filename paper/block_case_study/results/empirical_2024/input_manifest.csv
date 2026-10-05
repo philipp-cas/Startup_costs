@@ -1,0 +1,16 @@
+source_file,sha256
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\german_blocks_generation_capacity_redispatch_unavailability_2023_2024.csv,8b69891c9abea8a654bef22856669d3644cf5fcda546131cc11e239c365e480d
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\parameters_2024.json,d7070267e28abf35282d73c32e74d7363d01997f0b56169ef0477ddfaf8aaff1
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\data\market_2024.csv,1c9bd85b050ceae303fab6b1496037ff49314ae70734a30846c0a0876f0ce18f
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\data\source_manifest.csv,a1b192c5cf0dc13b383798bbd37351e2887924962213610b7f333b9d26f1e39a
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\availability.py,623271e14b00b88ca89fb1bc1159500953cb5db351c1b23bda02dbc1a75d1817
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\evaluation.py,b9a921dd7ef6e9fb6187aa1f3bfa3d2f08daf1ba2cfb1970ec1b5887d1e88b86
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\modeling_german_nonCHP_gas_production_v2.py,c410cf87230827f48fa519e5a1aebac65576d763a7571fcabe093a5103f6084b
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\observations.py,2b44cf9e8a1967525db261beacd3897fc08c934bfe4552809d690de2538123c7
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\optimization.py,4ba71a2c4ad5ebfc76de9ee9db4a63b658cdef3d5101e2fda748f021bf9fc968
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\plot_case_study_2024.py,7560d5b438c3b5354506615aa49e136821e242715217ad5b15467002e6e28b68
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\prepare_efemod_data.py,91a668d5f217f640695d692dcd8e8894043fbe19e6b4a0ae0f54e993d76152df
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\run_case_study_2024.py,ebc22341fb20910363ebe7fc52e014b3d5474458d17476a23825d6462b71f7f8
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\data\external\entsoe_gas_outages_normalized.csv,c734955f731c3826befe37a0bffa5b689d1935095ae95e6530222768050324b6
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\data\reference\minimum_load_estimates.csv,caadcce8b254f69184e177b7ad8550187eaeca6aed020541c7accf1d3b7e3752
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\data\reference\efficiency_estimates.csv,731864b61915c6303e084ac8b84e4dbec468593b9d6e2209e771268d95c2b894

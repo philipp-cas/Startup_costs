@@ -1,0 +1,31 @@
+{
+  "profiles": {
+    "profile_1h": [
+      [
+        0.15
+      ],
+      [
+        0.15
+      ]
+    ],
+    "profile_2h": [
+      [
+        0.15,
+        0.75
+      ],
+      [
+        0.75,
+        0.15
+      ]
+    ]
+  },
+  "hourly_profile_fractions": true,
+  "shape_informed_by_observed_2024_data": true,
+  "affine_costs_extrapolated_below_mso": true,
+  "no_engineering_startup_fuel_curve_available": true,
+  "shutdown_from_stable_mso_skips_higher_profile_levels": true,
+  "technical_unavailability_below_mso_forces_off": true,
+  "startup_charge_separate_from_operating_cost_and_lost_profit": true,
+  "operating_markup_excluded_from_startup_charge": true,
+  "same_primary_mask_and_perfect_foresight_as_reference": true
+}

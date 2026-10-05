@@ -1,0 +1,15 @@
+{
+  "tested_scenarios": 132,
+  "evaluated_hours": 5987,
+  "unchanged_hours_after_mso_rule": 5699,
+  "false_online_full_load_hours": 810,
+  "false_online_full_load_share_of_total_error_percent": 64.57643619639613,
+  "best_annual_mae_scenario": "profile_2h_eta0.60_mso0.30_s0.25_adder10",
+  "best_mae_mw": 65.65154501419744,
+  "best_bias_mw": -20.656221813930184,
+  "best_starts": 186,
+  "best_online_hours": 1881,
+  "observed_starts": 142,
+  "observed_online_hours": 2008,
+  "interpretation": "Exploratory grid on already inspected data. Cost markup and efficiency are not identified physical parameters."
+}

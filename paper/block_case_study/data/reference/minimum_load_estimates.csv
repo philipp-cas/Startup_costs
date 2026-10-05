@@ -1,0 +1,8 @@
+BlockID,BlockName,RunName,RunStart,RunEnd,MSO_base,MSO_base_rel,MSO_q01,MSO_q02,MSO_q05,Capacity_basis_filter,Capacity_basis_rel,Stability_mode,Stability_tol_last,BandMW_last
+11WD2IRG4000061X,Irsching 4_DE,post_crisis,2023-01-01,2024-12-31,326.83,0.5538,326.83,327.18,328.85,EIC,EIC,hourly,11.8,5.9
+11WD2IRG5000062N,Irsching 5_DE,post_crisis,2023-01-01,2024-12-31,249.3,0.2991,249.3,249.43,249.7,EIC,EIC,hourly,16.67,8.33
+11WD7HERD2G-H6-X,Herdecke 6_DE,post_crisis,2023-01-01,2024-12-31,200.65,0.4764,200.65,200.78,205.0,EIC,EIC,hourly,8.42,4.21
+11WD7KWHU1GBL10E,Hamm-Uentrop Block 10_DE,post_crisis,2023-01-01,2024-12-31,249.9,0.61,102.93,219.9,249.95,EIC,EIC,hourly,8.19,4.1
+11WD7KWHU1GBL20B,Hamm-Uentrop Block 20_DE,post_crisis,2023-01-01,2024-12-31,112.05,0.2413,112.05,230.13,250.05,EIC,EIC,hourly,9.29,4.64
+11WD7KWKN-20-EEW,Knapsack 2_DE,post_crisis,2023-01-01,2024-12-31,235.8,0.5442,235.8,235.8,235.9,EIC,EIC,hourly,8.67,4.33
+11WD7KWKN-KW-EEN,Knapsack 1_DE,post_crisis,2023-01-01,2024-12-31,290.8,0.3297,199.6,290.8,293.7,EIC,EIC,hourly,17.64,8.82

@@ -1,0 +1,99 @@
+{
+  "parameters": {
+    "description": "Provisional technical parameters. Original five units retain legacy v2 minimum loads and efficiencies. Hamm 10 and Knapsack 1 use Efemod reference estimates fitted over 2023-2024; these are NOT independent of 2024 test observations. Nominal capacities agree with the supplied 2024 block CSV. Any within-2024 startup-cost calibration is conditional on these assumptions, not a fully held-out structural validation.",
+    "thermal_cost_column": "gas_ttf_including_co2_eur_per_mwh_th",
+    "startup_cost_eur_per_mw": 80.0,
+    "efficiency_loss_at_minimum": 0.06,
+    "variable_om_eur_per_mwh": 2.0,
+    "initial_online": 0,
+    "units": [
+      {
+        "unit_id": "11WD2IRG4000061X",
+        "name": "Irsching 4",
+        "nominal_capacity_mw": 576.0,
+        "minimum_load_mw": 327.25,
+        "efficiency_full": 0.61
+      },
+      {
+        "unit_id": "11WD2IRG5000062N",
+        "name": "Irsching 5",
+        "nominal_capacity_mw": 846.0,
+        "minimum_load_mw": 249.4,
+        "efficiency_full": 0.57
+      },
+      {
+        "unit_id": "11WD7HERD2G-H6-X",
+        "name": "Herdecke 6",
+        "nominal_capacity_mw": 424.0,
+        "minimum_load_mw": 200.78,
+        "efficiency_full": 0.61
+      },
+      {
+        "unit_id": "11WD7KWHU1GBL20B",
+        "name": "Hamm-Uentrop Block 20",
+        "nominal_capacity_mw": 425.0,
+        "minimum_load_mw": 245.45,
+        "efficiency_full": 0.61
+      },
+      {
+        "unit_id": "11WD7KWKN-20-EEW",
+        "name": "Knapsack 2",
+        "nominal_capacity_mw": 426.0,
+        "minimum_load_mw": 235.8,
+        "efficiency_full": 0.61
+      },
+      {
+        "unit_id": "11WD7KWHU1GBL10E",
+        "name": "Hamm-Uentrop Block 10",
+        "nominal_capacity_mw": 425.0,
+        "minimum_load_mw": 249.9,
+        "efficiency_full": 0.6031062351897787,
+        "parameter_source": "data/reference/minimum_load_estimates.csv: MSO_base; data/reference/efficiency_estimates.csv: Efficiency_base; estimation 2023-2024"
+      },
+      {
+        "unit_id": "11WD7KWKN-KW-EEN",
+        "name": "Knapsack 1",
+        "nominal_capacity_mw": 784.0,
+        "minimum_load_mw": 290.8,
+        "efficiency_full": 0.5757371980823998,
+        "parameter_source": "data/reference/minimum_load_estimates.csv: MSO_base; data/reference/efficiency_estimates.csv: Efficiency_base; estimation 2023-2024"
+      }
+    ]
+  },
+  "startup_grid_eur_per_mw": [
+    0.0,
+    20.0,
+    40.0,
+    60.0,
+    80.0,
+    100.0,
+    120.0,
+    140.0,
+    160.0,
+    180.0,
+    200.0,
+    220.0,
+    240.0,
+    260.0,
+    280.0,
+    300.0,
+    320.0,
+    340.0,
+    360.0,
+    380.0,
+    400.0
+  ],
+  "training_start_inclusive": "2024-01-01 00:00:00+00:00",
+  "training_end_exclusive": "2024-07-01 00:00:00+00:00",
+  "test_start_inclusive": "2024-07-01 00:00:00+00:00",
+  "test_end_exclusive": "2025-01-01 00:00:00+00:00",
+  "selection_metric": "training primary sample generation MAE; tie: lower S",
+  "boundary_hours_excluded_each_side_each_window": 24,
+  "availability_mode": "normalized outage intervals; minimum overlapping available MW",
+  "terminal_values": [
+    0,
+    0
+  ],
+  "perfect_foresight_within_each_window": true,
+  "technical_parameters_independent_of_test_data": false
+}

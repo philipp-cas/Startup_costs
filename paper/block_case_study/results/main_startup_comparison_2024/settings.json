@@ -1,0 +1,28 @@
+{
+  "year": 2024,
+  "efficiency_full": 0.6,
+  "efficiency_minimum": 0.5,
+  "mso": 0.3,
+  "pmax_fraction": 1.0,
+  "startup_hours": [
+    0,
+    0.8
+  ],
+  "online_adder_eur_per_mw_capacity_hour": 10,
+  "transition": "startup_shutdown_mso",
+  "horizon": "full year perfect foresight; original initial and terminal conditions",
+  "startup_basis": "Full-load fuel/CO2 plus original variable O&M; excludes added online cost",
+  "evaluation": "Saved primary masks; >=10MW online; starts only across adjacent valid hours",
+  "episode_metric": "Complete ON episodes bounded by valid OFF hours only; excludes censored episodes",
+  "interpretation": "Conditional descriptive comparison; operating assumptions informed by 2024 exploration, not out-of-sample validation",
+  "source_sha256": {
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a",
+    "fixed_parameters.py": "b2e0551f221034abf7313bbd97f6a7f01f33969fc5286bb1807091bedf61ee46",
+    "ramp_optimization.py": "ff83fb74bf9f908877ccbb9f82b6a58053eaaede6237697179d861782659d03b",
+    "optimization.py": "f5825818bf541357a3377488fe00207ab724db043e9f86d1d195e725557d472e",
+    "sensitivity_irsching4_2024.py": "3164351f98754ca281d10f1972c6d965c8e0b6bf4ad405d001f52cc2b359ca58",
+    "main_startup_comparison_2024.py": "c5db217136e54c704c25d583c0078054d7d4552ff339589c79afeb5a27c709b6"
+  }
+}

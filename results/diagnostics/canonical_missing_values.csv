@@ -18,6 +18,7 @@ gas_outage_registered_availability_factor,0,0.0
 gas_production_unit_capacity,0,0.0
 gas_production_unit_count,0,0.0
 gas_production_unit_available_capacity,0,0.0
+gas_production_unit_available_capacity_unavailable_source,0,0.0
 gas_capacity_basis_mw,0,0.0
 gas_capacity_basis_source,0,0.0
 gas_avail,0,0.0

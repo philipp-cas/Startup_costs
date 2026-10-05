@@ -1,0 +1,4 @@
+technology,production_type,sample_start,sample_end,rows,unavailability_source,mean_historical_generation_mw,max_historical_generation_mw,mean_available_capacity_used_mw,min_available_capacity_used_mw,mean_capacity_basis_mw,mean_14_1_b_capacity_mw
+gas,Fossil Gas,2024-05-01,2024-08-31 23:00:00,2952,registered_outage_events,4761.812889566396,12324.07,12954.830792682927,9854.2,12954.830792682927,18323.700000000004
+hard_coal,Fossil Hard coal,2024-05-01,2024-08-31 23:00:00,2952,registered_outage_events,1663.2084169491525,5798.55,8307.64241192412,4987.1,8307.64241192412,15585.1
+lignite,Fossil Brown coal/Lignite,2024-05-01,2024-08-31 23:00:00,2952,registered_outage_events,7058.917356828196,12107.74,14338.021002710027,9890.0,14338.021002710027,18135.0

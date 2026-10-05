@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "scenarios": 12,
+  "reference_scenarios_reproduced": 2,
+  "input_hashes_unchanged": true,
+  "same_evaluation_sample": true,
+  "feasibility_checked": true,
+  "cost_endpoints_checked": true,
+  "profit_monotonicity_in_startup_multiplier_checked": true
+}

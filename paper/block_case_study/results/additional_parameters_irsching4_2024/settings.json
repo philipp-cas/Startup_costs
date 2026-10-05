@@ -1,0 +1,924 @@
+{
+  "unit": "Irsching 4",
+  "year": 2024,
+  "same_primary_hours": 5987,
+  "online_threshold_mw": 10,
+  "installed_capacity_mw": 576.0,
+  "mso_mw": 172.79999999999998,
+  "efficiency_full": 0.6,
+  "partload_efficiency_only": "Recompute c/B through unchanged full-load costs and changed MSO costs; start-cost basis unchanged.",
+  "online_adder_units": "EUR per MW installed capacity per ONLINE hour; not annual fixed costs; start-cost basis unchanged.",
+  "downtime_cost_assumptions": "Hot <=6 offline hours, warm >6 and <=24, cold >24. Illustrative thresholds, not measured Irsching parameters.",
+  "downtime_state": "Endogenous modeled offline duration; initial status OFF and cold; no observed states used in optimization.",
+  "startup_units": "Multiples of one full-load operating hour at fuel/CO2 prices of the start hour.",
+  "case_comparability": "Full 8784-hour perfect-foresight optimization, same availability and scoring mask; variants not combined with new Pmax caps.",
+  "post_hoc_exploration": true,
+  "scenarios": [
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.35,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.35,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.35,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.4,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.4,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.4,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.45,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.45,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.45,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.55,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.55,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "unrestricted",
+      "eta_min": 0.55,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 1.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 1.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 1.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 2.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 2.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 2.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 4.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 4.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 4.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 6.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 6.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 6.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 8.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 8.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 8.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 10.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 10.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 10.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 1.0,
+      "warm": 1.0,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 1.0,
+      "warm": 1.0,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 1.0,
+      "warm": 1.0,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 0.5,
+      "warm": 0.75,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 0.5,
+      "warm": 0.75,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 0.5,
+      "warm": 0.75,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 0.25,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 0.25,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 0.25,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 0.1,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 0.1,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 0.1,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 0.0,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 0.0,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "unrestricted",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 0.0,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.35,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.35,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.35,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.4,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.4,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.4,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.45,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.45,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.45,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.55,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.55,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "partload_efficiency",
+      "mode": "mso",
+      "eta_min": 0.55,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 1.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 1.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 1.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 2.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 2.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 2.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 4.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 4.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 4.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 6.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 6.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 6.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 8.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 8.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 8.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.0,
+      "online_adder": 10.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 0.5,
+      "online_adder": 10.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "online_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 10.0,
+      "marginal_adder": 0.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 1.0,
+      "warm": 1.0,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 1.0,
+      "warm": 1.0,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 1.0,
+      "warm": 1.0,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 0.5,
+      "warm": 0.75,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 0.5,
+      "warm": 0.75,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 0.5,
+      "warm": 0.75,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 0.25,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 0.25,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 0.25,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 0.1,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 0.1,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 0.1,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 0.0,
+      "hot": 0.0,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 5.0,
+      "hot": 0.0,
+      "warm": 0.5,
+      "cold": 1.0
+    },
+    {
+      "family": "downtime_cost",
+      "mode": "mso",
+      "eta_min": 0.5,
+      "startup_hours": 1.0,
+      "online_adder": 0.0,
+      "marginal_adder": 10.0,
+      "hot": 0.0,
+      "warm": 0.5,
+      "cold": 1.0
+    }
+  ]
+}

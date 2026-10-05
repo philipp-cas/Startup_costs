@@ -1,0 +1,31 @@
+kind,series,relative_hour,n,median_percent_capacity,q25,q75
+start,Beobachtet,-1,141,0.0,0.0,0.22569444444444448
+start,Beobachtet,0,141,15.25607638888889,8.285590277777779,35.12152777777778
+start,Beobachtet,1,141,76.22395833333333,64.24479166666667,85.63368055555556
+start,Beobachtet,2,141,92.03993055555554,87.98177083333333,96.34982638888889
+start,Beobachtet,3,141,94.10156249999999,91.21961805555556,98.55034722222223
+start,Bisheriges Modell,-1,99,0.0,0.0,0.0
+start,Bisheriges Modell,0,99,100.0,100.0,100.0
+start,Bisheriges Modell,1,99,100.0,100.0,100.0
+start,Bisheriges Modell,2,99,100.0,100.0,100.0
+start,Bisheriges Modell,3,99,100.0,100.0,100.0
+start,Start/Stopp über MSO,-1,88,0.0,0.0,0.0
+start,Start/Stopp über MSO,0,88,30.0,30.0,30.0
+start,Start/Stopp über MSO,1,88,100.0,100.0,100.0
+start,Start/Stopp über MSO,2,88,100.0,100.0,100.0
+start,Start/Stopp über MSO,3,88,100.0,100.0,100.0
+stop,Beobachtet,-3,139,94.53559027777777,91.93359375,98.19010416666666
+stop,Beobachtet,-2,139,76.38454861111111,67.60416666666667,89.85026041666666
+stop,Beobachtet,-1,139,15.963541666666666,6.206597222222222,43.94965277777778
+stop,Beobachtet,0,139,0.0,0.0,0.0
+stop,Beobachtet,1,139,0.0,0.0,0.0
+stop,Bisheriges Modell,-3,99,100.0,100.0,100.0
+stop,Bisheriges Modell,-2,99,100.0,100.0,100.0
+stop,Bisheriges Modell,-1,99,100.0,100.0,100.0
+stop,Bisheriges Modell,0,99,0.0,0.0,0.0
+stop,Bisheriges Modell,1,99,0.0,0.0,0.0
+stop,Start/Stopp über MSO,-3,88,100.0,100.0,100.0
+stop,Start/Stopp über MSO,-2,88,100.0,100.0,100.0
+stop,Start/Stopp über MSO,-1,88,30.0,30.0,30.0
+stop,Start/Stopp über MSO,0,88,0.0,0.0,0.0
+stop,Start/Stopp über MSO,1,88,0.0,0.0,0.0

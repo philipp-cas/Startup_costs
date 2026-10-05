@@ -1,0 +1,8 @@
+technology,target_year,source,source_year,source_year_max_generation_mw,target_year_mean_capacity_mw,raw_share_before_clip,clipped_share,method
+other,2019,same_year_fallback,2019,563.4825000000001,1557.77,0.3617238103185965,0.3617238103185965,previous-year max Other unspecified generation / current-year mean Other installed capacity
+other,2020,previous_year,2019,563.4825000000001,1638.77,0.3438447738242707,0.3438447738242707,previous-year max Other unspecified generation / current-year mean Other installed capacity
+other,2021,previous_year,2020,528.7475,1678.83,0.31494999493695014,0.31494999493695014,previous-year max Other unspecified generation / current-year mean Other installed capacity
+other,2022,previous_year,2021,519.33,1706.0,0.3044138335287222,0.3044138335287222,previous-year max Other unspecified generation / current-year mean Other installed capacity
+other,2023,previous_year,2022,491.4666666666667,1630.0,0.30151329243353786,0.30151329243353786,previous-year max Other unspecified generation / current-year mean Other installed capacity
+other,2024,previous_year,2023,349.1275,2278.52,0.15322555869599563,0.15322555869599563,previous-year max Other unspecified generation / current-year mean Other installed capacity
+other,2025,previous_year,2024,292.98,2030.47,0.14429171571114077,0.14429171571114077,previous-year max Other unspecified generation / current-year mean Other installed capacity

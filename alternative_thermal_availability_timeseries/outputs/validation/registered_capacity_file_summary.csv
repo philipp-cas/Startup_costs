@@ -1,0 +1,4 @@
+technology,rows,first_timestamp,last_timestamp,registered_capacity_unique_values,registered_capacity_min_mw,registered_capacity_max_mw,registered_capacity_is_constant
+gas,26304,2023-01-01,2025-12-31 23:00:00,1,17079.0,17079.0,True
+hard_coal,26304,2023-01-01,2025-12-31 23:00:00,1,16449.1,16449.1,True
+lignite,26304,2023-01-01,2025-12-31 23:00:00,1,18117.0,18117.0,True

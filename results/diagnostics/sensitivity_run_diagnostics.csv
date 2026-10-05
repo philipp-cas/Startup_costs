@@ -1,2 +1,2 @@
 smoke_test,full_run,price_endogeneity_mode,dispatch_rule,primary_objective,n_timestamps,n_classes,startup_grid_size,expected_dispatch_runs,first_timestamp,last_timestamp
-False,True,baseline,rolling_horizon_dp,rmse,8856,100,21,21,2023-05-01,2025-08-31 23:00:00
+False,True,baseline,rolling_horizon_dp,mae,2952,50,11,11,2024-05-01,2024-08-31 23:00:00

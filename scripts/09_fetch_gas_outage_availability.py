@@ -7,6 +7,7 @@ add_src_to_path()
 import argparse
 import copy
 import logging
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -49,7 +50,18 @@ def main() -> None:
         action="store_true",
         help="Fetch only ENTSO-E 14.1.B production-unit capacity and skip outage-event outputs.",
     )
+    parser.add_argument(
+        "--entsoe-timeout",
+        type=int,
+        default=20,
+        help="ENTSO-E API request timeout in seconds.",
+    )
     args = parser.parse_args()
+
+    if args.entsoe_timeout != 20:
+        from entsoe.config.config import set_config
+
+        set_config(security_token=os.environ.get("ENTSOE_API"), timeout=args.entsoe_timeout)
 
     config = apply_smoke_test_overrides(load_config(), args.smoke_test)
     paths = get_project_paths(config)

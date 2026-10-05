@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "scope": "Output consistency after financial normalization and additional post-hoc diagnostics; not causal or physical source validation",
+  "checks": [
+    "41 existing unit tests passed",
+    "All baseline metric/config/mask files byte-identical to preceding run",
+    "All baseline and diagnostic input hashes match",
+    "Profit accounting and installed-capacity normalization in 122976 rows",
+    "14 complete annual baseline paths and start transitions",
+    "28 DA/ID1 metric rows independently checked for identical masks and MAE",
+    "14 complete annual ID1 state transition paths",
+    "Both April 17 window valuations checked",
+    "All plotted example hours valid and event-free"
+  ],
+  "baseline_output_sha256": {
+    "run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "input_manifest.csv": "9689defe9be17681bb008145ef7404a7b7e66f9ffefa2241963a7fff87bd8ad5",
+    "metrics.csv": "4d5d2339092ae2f96b804ab05ece6b7c61ebb8e6209071cc6660a7d32009d1ef",
+    "dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "sample_masks_2024.csv": "d1b0e1f3c91875d1bc5373da977e68c8c403c281235a05872d6b2bc4874bda01",
+    "optimization_summary.csv": "084c4677e0bd5e2ec454ccaae011d5972629367f7b43db69363c6af4cf67d2c9"
+  },
+  "diagnostic_output_sha256": {
+    "price_sensitivity_metrics.csv": "911bfcc3407bcdfd5acf2396e63654d6ddce8186bef732a8dd91ee50c3b2cd70",
+    "id1_dispatch_2024.csv": "473efc4657ce7e438f912df7c93f59f638ec0048074776c116634b315b754eef",
+    "observed_off_windows.csv": "2f685d1ff67a2ee8002bf443ada80c8d6210df42ee4923baa7b51befd13a9989",
+    "observed_operating_pauses.csv": "da7a0867d92adf7aee7c359bc5cfc9451fd8154dabe134a36784097ade5bee43",
+    "diagnostic_manifest.json": "f0ff4db2f4cac4981171521338810b8e6971216ca09a2610848d42174ab81ff8"
+  }
+}

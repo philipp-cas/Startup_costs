@@ -1,0 +1,22 @@
+technology,year,metric,value,source,source_year,column,mean,p05,min,max
+gas,2023,market_active_share,0.6136053757977493,previous_year,2022.0,,,,,
+gas,2024,market_active_share,0.5397621864501256,previous_year,2023.0,,,,,
+gas,2025,market_active_share,0.5868288973421363,previous_year,2024.0,,,,,
+gas,2023,availability_factor_summary,,"14.1.B production-unit capacity net of registered outage unavailability, scaled by previous-year market-active share",,Fossil Gas_DE_LU,0.43001278868570025,0.32944744754421,0.26946172248861855,0.5620451178553973
+gas,2024,availability_factor_summary,,"14.1.B production-unit capacity net of registered outage unavailability, scaled by previous-year market-active share",,Fossil Gas_DE_LU,0.42784411451837606,0.35332189735100855,0.30824262329767527,0.5060299542132611
+gas,2025,availability_factor_summary,,"14.1.B production-unit capacity net of registered outage unavailability, scaled by previous-year market-active share",,Fossil Gas_DE_LU,0.45441972396020236,0.3711002420845336,0.32698895665938926,0.5639465813644752
+hard_coal,2023,availability_factor_summary,,14.1.B production-unit capacity net of registered outage unavailability / 14.1.B production-unit capacity,,Fossil Hard coal_DE_LU,0.6019423756381962,0.38540936228217915,0.28759232195870005,0.9102175095516774
+hard_coal,2024,availability_factor_summary,,14.1.B production-unit capacity net of registered outage unavailability / 14.1.B production-unit capacity,,Fossil Hard coal_DE_LU,0.6352294684102617,0.3895576397607267,0.28849084598290714,0.8596853998966103
+hard_coal,2025,availability_factor_summary,,14.1.B production-unit capacity net of registered outage unavailability / 14.1.B production-unit capacity,,Fossil Hard coal_DE_LU,0.6191857770393101,0.35788761765203175,0.23671306994307614,0.9144934420817867
+lignite,2023,availability_factor_summary,,14.1.B production-unit capacity net of registered outage unavailability / 14.1.B production-unit capacity,,Fossil Brown coal/Lignite_DE_LU,0.7686314211148503,0.6086572925282603,0.5489385166804521,0.9817480011028398
+lignite,2024,availability_factor_summary,,14.1.B production-unit capacity net of registered outage unavailability / 14.1.B production-unit capacity,,Fossil Brown coal/Lignite_DE_LU,0.8167180860707214,0.6826027019575407,0.5453542872897712,1.0
+lignite,2025,availability_factor_summary,,14.1.B production-unit capacity net of registered outage unavailability / 14.1.B production-unit capacity,,Fossil Brown coal/Lignite_DE_LU,0.7872795777192584,0.6278679686095968,0.4504882285988139,1.0
+nuclear,2023,availability_factor_summary,,"1 before 2023-04-16 00:00:00, 0 from nuclear exit onward",,Nuclear_DE_LU,0.2876712328767123,0.0,0.0,1.0
+nuclear,2024,availability_factor_summary,,"1 before 2023-04-16 00:00:00, 0 from nuclear exit onward",,Nuclear_DE_LU,0.0,0.0,0.0,0.0
+nuclear,2025,availability_factor_summary,,"1 before 2023-04-16 00:00:00, 0 from nuclear exit onward",,Nuclear_DE_LU,0.0,0.0,0.0,0.0
+fossil_oil,2023,market_active_share,0.4692272838599069,same_year_fallback,2023.0,,,,,
+fossil_oil,2024,market_active_share,0.46523919378339,previous_year,2023.0,,,,,
+fossil_oil,2025,market_active_share,0.3412030668963512,previous_year,2024.0,,,,,
+fossil_oil,2023,availability_factor_summary,,previous-year max 16.1.B&C generation / current-year 14.1.A installed capacity,,Fossil Oil_DE_LU,0.46922728385990703,0.4692272838599069,0.4692272838599069,0.4692272838599069
+fossil_oil,2024,availability_factor_summary,,previous-year max 16.1.B&C generation / current-year 14.1.A installed capacity,,Fossil Oil_DE_LU,0.4652391937833899,0.46523919378339,0.46523919378339,0.46523919378339
+fossil_oil,2025,availability_factor_summary,,previous-year max 16.1.B&C generation / current-year 14.1.A installed capacity,,Fossil Oil_DE_LU,0.3412030668963511,0.3412030668963512,0.3412030668963512,0.3412030668963512

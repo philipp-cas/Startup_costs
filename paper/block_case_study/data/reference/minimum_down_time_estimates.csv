@@ -1,0 +1,8 @@
+BlockID,BlockName,RunName,RunStart,RunEnd,FuelGroup,Q2_hours,Q5_hours,base_min_time_hours,min_abs,median,max,n_phases
+11WD2IRG4000061X,Irsching 4_DE,post_crisis,2023-01-01,2024-12-31,gas,5.0,5.0,5.0,4.0,9.0,173.0,393
+11WD2IRG5000062N,Irsching 5_DE,post_crisis,2023-01-01,2024-12-31,gas,2.0,3.0,2.0,1.0,9.0,183.0,295
+11WD7HERD2G-H6-X,Herdecke 6_DE,post_crisis,2023-01-01,2024-12-31,gas,3.0,4.0,3.0,1.0,11.0,315.0,273
+11WD7KWHU1GBL10E,Hamm-Uentrop Block 10_DE,post_crisis,2023-01-01,2024-12-31,gas,2.0,3.0,2.0,1.0,8.0,484.0,103
+11WD7KWHU1GBL20B,Hamm-Uentrop Block 20_DE,post_crisis,2023-01-01,2024-12-31,gas,2.0,3.0,2.0,1.0,9.0,183.0,332
+11WD7KWKN-20-EEW,Knapsack 2_DE,post_crisis,2023-01-01,2024-12-31,gas,2.0,3.0,2.0,1.0,7.0,120.0,209
+11WD7KWKN-KW-EEN,Knapsack 1_DE,post_crisis,2023-01-01,2024-12-31,gas,3.0,3.0,3.0,1.0,8.0,265.0,164

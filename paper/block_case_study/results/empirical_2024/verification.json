@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "year": 2024,
+  "units": 7,
+  "observation_rows": 61488,
+  "dispatch_rows": 175680,
+  "missing_generation_preserved": 336,
+  "independently_checked_metric_rows": 120,
+  "checks": [
+    "input hashes",
+    "2024-only complete hourly grids",
+    "no duplicate output keys",
+    "generation preserved including missing values",
+    "power bounds and minimum load",
+    "start transitions and euro start charges",
+    "profit accounting",
+    "identical evaluation masks across variants",
+    "independent MAE recomputation",
+    "selection from training grid only",
+    "uncalibratable unit retains fixed variants without fabricated S"
+  ],
+  "scope_note": "Technical consistency, not independent validation of input engineering parameters or a causal identification test."
+}

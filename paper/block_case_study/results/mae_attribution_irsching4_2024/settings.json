@@ -1,0 +1,78 @@
+{
+  "unit": "Irsching 4",
+  "year": 2024,
+  "primary_evaluation_hours": 5987,
+  "online_threshold_mw": 10,
+  "matched_configuration": {
+    "efficiency_full": 0.6,
+    "efficiency_minimum": 0.5,
+    "mso": 0.3,
+    "pmax": 1.0,
+    "additional_online_cost_eur_per_mw_hour": 6.0,
+    "startup_hours": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "transition": "one hour at MSO on startup/shutdown; full-year perfect foresight"
+  },
+  "contribution_definition": "sum of absolute errors in category divided by ALL 5987 evaluation hours",
+  "categories": {
+    "extra_run": "Modelllauf ohne reale Überschneidung",
+    "early_start": "Modell schaltet zu früh ein",
+    "late_stop": "Modell schaltet zu spät aus",
+    "bridged_pause": "Reale Betriebspause wird überbrückt",
+    "missed_run": "Realer Lauf ohne Modellüberschneidung",
+    "late_start": "Modell schaltet zu spät ein",
+    "early_stop": "Modell schaltet zu früh aus",
+    "interrupted_run": "Modell unterbricht realen Betrieb",
+    "boundary_false_online": "Nur Modell an: am Rand nicht zuordenbar",
+    "boundary_false_offline": "Nur Realität an: am Rand nicht zuordenbar",
+    "both_online_high": "Beide an: Modellleistung zu hoch",
+    "both_online_low": "Beide an: Modellleistung zu niedrig",
+    "both_online_equal": "Beide an: gleiche Leistung",
+    "both_offline": "Beide unter 10 MW: Restabweichung"
+  },
+  "interpretation": "Disjoint descriptive error patterns, not causal attribution to startup costs or other parameters",
+  "temporal_matching": "Contiguous ON runs within each contiguous valid segment, classified by overlap; no nearest-start matching",
+  "censored_edges": "Leading/trailing mismatches whose owning run touches a segment edge remain unclassified at boundary",
+  "nonoverlap": "Complete runs without overlap; can also represent wholly displaced episodes, not proof of an independently extra/missed physical start",
+  "example_selection": "Largest total absolute error block within each chosen category, clipped to at most 120h with context",
+  "examples": [
+    {
+      "category": "missed_run",
+      "window_start_utc": "2024-07-15 12:00:00+00:00",
+      "window_end_utc": "2024-07-18 11:00:00+00:00",
+      "target_hours": 16,
+      "target_mae_contribution_mw": 1.054626691164189
+    },
+    {
+      "category": "late_stop",
+      "window_start_utc": "2024-12-12 18:00:00+00:00",
+      "window_end_utc": "2024-12-14 21:00:00+00:00",
+      "target_hours": 11,
+      "target_mae_contribution_mw": 0.9909470519458827
+    },
+    {
+      "category": "bridged_pause",
+      "window_start_utc": "2024-10-26 22:00:00+00:00",
+      "window_end_utc": "2024-10-29 16:00:00+00:00",
+      "target_hours": 20,
+      "target_mae_contribution_mw": 1.72074912310005
+    },
+    {
+      "category": "both_online_high",
+      "window_start_utc": "2024-09-02 11:00:00+00:00",
+      "window_end_utc": "2024-09-05 10:00:00+00:00",
+      "target_hours": 46,
+      "target_mae_contribution_mw": 1.0586604309336898
+    }
+  ],
+  "source_sha256": {
+    "results\\additional_parameters_irsching4_2024\\results.csv": "d7addb4b38706448a3f51f9dd38538f3a4738d3834ff562b700f0e645abaa274",
+    "results\\additional_parameters_irsching4_2024\\power_paths.npz": "14055f8c84045f657bcd17f16d2a49a741a2a46b4e54937c5cfcde5c10e0d8eb",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "dispatch_error_attribution.py": "19b7f2f513ca6c59de7c92d36bc130eb99f863857f81e82e27a2de940624b0cc",
+    "analyze_irsching4_mae_attribution.py": "3e1f036d25f5d7b582ea4cfdc7a1e8e686a5b2c0a58e49277b6f88633a7ad38d"
+  }
+}

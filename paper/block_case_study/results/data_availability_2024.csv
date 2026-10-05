@@ -1,0 +1,21 @@
+dataset,unit_id,unit_name,expected_hours,observed_hours,missing_hours,nonzero_hours,status
+da_price_eur_per_mwh,,,8784,8784,0,,complete
+co2_eur_per_tonne,,,8784,8784,0,,complete
+gas_ttf_source_price,,,8784,8784,0,,complete
+gas_the_source_price,,,8784,8784,0,,complete
+gas_ttf_including_co2_eur_per_mwh_th,,,8784,8784,0,,complete
+gas_the_including_co2_eur_per_mwh_th,,,8784,8784,0,,complete
+redispatch,11WD2IRG4000061X,Irsching 4,8784,8761,23,659,legacy_hourly_export
+actual_generation,11WD2IRG4000061X,Irsching 4,8784,8760,24,4051,supplied_block_csv
+redispatch,11WD2IRG5000062N,Irsching 5,8784,8761,23,1289,legacy_hourly_export
+actual_generation,11WD2IRG5000062N,Irsching 5,8784,8760,24,4339,supplied_block_csv
+redispatch,11WD7HERD2G-H6-X,Herdecke 6,8784,8761,23,675,legacy_hourly_export
+actual_generation,11WD7HERD2G-H6-X,Herdecke 6,8784,8496,288,2440,supplied_block_csv
+redispatch,11WD7KWHU1GBL20B,Hamm-Uentrop Block 20,8784,8761,23,1220,legacy_hourly_export
+actual_generation,11WD7KWHU1GBL20B,Hamm-Uentrop Block 20,8784,8784,0,2584,supplied_block_csv
+redispatch,11WD7KWKN-20-EEW,Knapsack 2,8784,8761,23,724,legacy_hourly_export
+actual_generation,11WD7KWKN-20-EEW,Knapsack 2,8784,8784,0,2680,supplied_block_csv
+redispatch,11WD7KWHU1GBL10E,Hamm-Uentrop Block 10,8784,8761,23,496,legacy_hourly_export
+actual_generation,11WD7KWHU1GBL10E,Hamm-Uentrop Block 10,8784,8784,0,1873,supplied_block_csv
+redispatch,11WD7KWKN-KW-EEN,Knapsack 1,8784,0,8784,0,absent_in_legacy_export
+actual_generation,11WD7KWKN-KW-EEN,Knapsack 1,8784,8784,0,2162,supplied_block_csv

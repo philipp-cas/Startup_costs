@@ -1,0 +1,24 @@
+{
+  "installed_capacity_mw": 576.0,
+  "minimum_load_mw": 172.79999999999998,
+  "evaluated_hours": 5987,
+  "observed_online_hours": 2008,
+  "median_online_percent_capacity": 93.35720486111111,
+  "observed_above_nominal_hours": 460,
+  "observed_max_mw": 590.25,
+  "pmax_fractions": [
+    1.0,
+    0.975,
+    0.95,
+    0.925,
+    0.9
+  ],
+  "unchanged_cost_curve": true,
+  "unchanged_mso_and_startup_cost_base": true,
+  "effective_availability_rule": "min(saved_available_capacity_mw, pmax_fraction * installed_capacity_mw)",
+  "same_primary_mask": true,
+  "post_hoc_sensitivity_not_capacity_identification": true,
+  "all_six_100_percent_reference_cases_reproduced": true,
+  "thermal_efficiencies": "60% at installed full capacity; 50% at original MSO. No refit at the lower Pmax.",
+  "profit_reporting_denominator": "installed capacity, 576 MW"
+}

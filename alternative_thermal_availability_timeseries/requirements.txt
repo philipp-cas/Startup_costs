@@ -1,0 +1,6 @@
+pandas
+plotly
+httpx
+SQLAlchemy
+entsoe-apy
+mysqlclient

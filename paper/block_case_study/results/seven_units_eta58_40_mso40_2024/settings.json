@@ -1,0 +1,30 @@
+{
+  "new_runs": 63,
+  "reused_runs": 0,
+  "online_adders": [
+    0,
+    6,
+    12
+  ],
+  "startup_hours": [
+    0.0,
+    1.0,
+    3.0
+  ],
+  "efficiency_full": 0.58,
+  "efficiency_minimum": 0.4,
+  "mso_fraction": 0.4,
+  "startup_cost_basis": "Scenario full-load fuel/CO2 + original variable O&M, excludes added online cost; nominal capacity",
+  "aggregation": "Equal plant means of MAE/K, (modeled_ON-observed_ON)/valid_hours, and event F1; no summation of hourly generation across plants",
+  "evaluation": "Original primary masks per plant; identical across scenarios; missing generation never filled",
+  "source_sha256": {
+    "results\\heatmaps_mso_startup_2024\\metrics.csv": "033924609f250bfe50b490b6137cdb1950f5698ede4ee7fbdef9a4985c253361",
+    "results\\explore_startup_effect_2024\\metrics.csv": "43f50a8579f55d8bebbc37c793e048f4486e58883213a7721b5961b533dad7c6",
+    "results\\irsching4_small_grid_2024\\metrics.csv": "ee93a734cdbaeb3ccb7734ef18d27fd5922cbbbaebe6840dacc0ea4588b79fbd",
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a",
+    "ramp_optimization.py": "ff83fb74bf9f908877ccbb9f82b6a58053eaaede6237697179d861782659d03b",
+    "fixed_parameters.py": "b2e0551f221034abf7313bbd97f6a7f01f33969fc5286bb1807091bedf61ee46"
+  }
+}

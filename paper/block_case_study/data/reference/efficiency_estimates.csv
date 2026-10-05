@@ -1,0 +1,8 @@
+BlockID,BlockName,Country,FuelGroup,RunName,RunStart,RunEnd,EfficiencyMode,ThresholdStrategy,Eff_2pct,Eff_5pct,Eff_10pct,Efficiency_base,ValidObservations
+11WD2IRG4000061X,Irsching 4_DE,DE,gas,post_crisis,2023-01-01,2024-12-31,pointwise,individual_90,0.63,0.6,0.57,0.61,2473
+11WD2IRG5000062N,Irsching 5_DE,DE,gas,post_crisis,2023-01-01,2024-12-31,pointwise,individual_90,0.57,0.54,0.52,0.5739697077089083,1332
+11WD7HERD2G-H6-X,Herdecke 6_DE,DE,gas,post_crisis,2023-01-01,2024-12-31,pointwise,individual_90,0.62,0.59,0.57,0.61,1885
+11WD7KWHU1GBL10E,Hamm-Uentrop Block 10_DE,DE,gas,post_crisis,2023-01-01,2024-12-31,pointwise,individual_90,0.63,0.59,0.55,0.6031062351897787,719
+11WD7KWHU1GBL20B,Hamm-Uentrop Block 20_DE,DE,gas,post_crisis,2023-01-01,2024-12-31,pointwise,individual_90,0.61,0.57,0.55,0.6058443161163538,1279
+11WD7KWKN-20-EEW,Knapsack 2_DE,DE,gas,post_crisis,2023-01-01,2024-12-31,pointwise,individual_90,0.62,0.59,0.57,0.61,1012
+11WD7KWKN-KW-EEN,Knapsack 1_DE,DE,gas,post_crisis,2023-01-01,2024-12-31,pointwise,individual_90,0.59,0.57,0.54,0.5757371980823998,532

@@ -1,0 +1,22 @@
+technology,year,metric,value,source,source_year,column,mean,p05,min,max
+gas,2023,market_active_share,0.5978016978605416,previous_year,2022.0,,,,,
+gas,2024,market_active_share,0.53538912499241,previous_year,2023.0,,,,,
+gas,2025,market_active_share,0.5956811616246301,previous_year,2024.0,,,,,
+gas,2023,availability_factor_summary,,outage_rate * previous-year market-active share,,Fossil Gas_DE_LU,0.430045016562663,0.3381540086038877,0.2833423938275709,0.5506888056935361
+gas,2024,availability_factor_summary,,outage_rate * previous-year market-active share,,Fossil Gas_DE_LU,0.4070445829557193,0.32158457038744287,0.2698889086961856,0.49670593626703774
+gas,2025,availability_factor_summary,,outage_rate * previous-year market-active share,,Fossil Gas_DE_LU,0.4560200103940182,0.36813716616593306,0.3216099298167759,0.5715455937433582
+hard_coal,2023,availability_factor_summary,,registered outage available capacity / registered outage capacity,,Fossil Hard coal_DE_LU,0.6307396091032822,0.4298715431239399,0.3391310162866052,0.9167127684797344
+hard_coal,2024,availability_factor_summary,,registered outage available capacity / registered outage capacity,,Fossil Hard coal_DE_LU,0.6696905274402667,0.44722811582396604,0.3557094309111136,0.8729413767318577
+hard_coal,2025,availability_factor_summary,,registered outage available capacity / registered outage capacity,,Fossil Hard coal_DE_LU,0.7124614276407788,0.5151649634326497,0.4236705959596573,0.9354371971718818
+lignite,2023,availability_factor_summary,,registered outage available capacity / registered outage capacity,,Fossil Brown coal/Lignite_DE_LU,0.7684015467195345,0.6082684771209361,0.5484903681624993,0.9817298669757686
+lignite,2024,availability_factor_summary,,registered outage available capacity / registered outage capacity,,Fossil Brown coal/Lignite_DE_LU,0.8165359877955806,0.682287354418502,0.5449025776894629,1.0
+lignite,2025,availability_factor_summary,,registered outage available capacity / registered outage capacity,,Fossil Brown coal/Lignite_DE_LU,0.8039994475281547,0.6571176243307391,0.4936799690898051,1.0
+nuclear,2023,availability_factor_summary,,"1 before 2023-04-16 00:00:00, 0 from nuclear exit onward",,Nuclear_DE_LU,0.2876712328767123,0.0,0.0,1.0
+nuclear,2024,availability_factor_summary,,"1 before 2023-04-16 00:00:00, 0 from nuclear exit onward",,Nuclear_DE_LU,0.0,0.0,0.0,0.0
+nuclear,2025,availability_factor_summary,,"1 before 2023-04-16 00:00:00, 0 from nuclear exit onward",,Nuclear_DE_LU,0.0,0.0,0.0,0.0
+fossil_oil,2023,market_active_share,0.46523919378339,same_year_fallback,2023.0,,,,,
+fossil_oil,2024,market_active_share,0.46523919378339,previous_year,2023.0,,,,,
+fossil_oil,2025,market_active_share,0.3412030668963512,previous_year,2024.0,,,,,
+fossil_oil,2023,availability_factor_summary,,previous-year max generation / current-year 14.1.A installed capacity,,Fossil Oil_DE_LU,0.4652391937833899,0.46523919378339,0.46523919378339,0.46523919378339
+fossil_oil,2024,availability_factor_summary,,previous-year max generation / current-year 14.1.A installed capacity,,Fossil Oil_DE_LU,0.4652391937833899,0.46523919378339,0.46523919378339,0.46523919378339
+fossil_oil,2025,availability_factor_summary,,previous-year max generation / current-year 14.1.A installed capacity,,Fossil Oil_DE_LU,0.3412030668963511,0.3412030668963512,0.3412030668963512,0.3412030668963512

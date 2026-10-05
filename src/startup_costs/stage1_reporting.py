@@ -336,20 +336,37 @@ def _build_capacity_basis_diagnostics(dataset_sample: pd.DataFrame, flexible_inp
 
 
 def _plot_objective_curve(sensitivity: pd.DataFrame, primary_row: pd.Series, output_path: Path) -> None:
+    primary_objective = str(primary_row.get("primary_objective", "rmse"))
+    primary_column = _objective_column(primary_objective)
+    primary_label = _objective_label(primary_column)
+    secondary_column = _secondary_objective_column(primary_column, sensitivity)
+
     fig, ax = plt.subplots(figsize=(9, 4.5))
-    ax.plot(sensitivity["startup_cost_per_mw"], sensitivity["RMSE"], marker="o", label="RMSE")
-    if "nrmse" in sensitivity:
+    ax.plot(
+        sensitivity["startup_cost_per_mw"],
+        sensitivity[primary_column],
+        marker="o",
+        label=f"Primary: {primary_label}",
+    )
+    if secondary_column is not None:
         ax2 = ax.twinx()
-        ax2.plot(sensitivity["startup_cost_per_mw"], sensitivity["nrmse"], marker="s", color="tab:orange", label="NRMSE")
-        ax2.set_ylabel("NRMSE")
-        ax2.legend(loc="upper right")
-    ax.axvline(float(primary_row["startup_cost_per_mw"]), color="black", linestyle="--", linewidth=1, label="best primary")
-    ax.set_xlabel("startup_cost_per_mw")
-    ax.set_ylabel("RMSE MW")
-    ax.set_title("Stage 1 objective curve")
-    ax.set_ylim(bottom=0)
-    if "nrmse" in sensitivity:
+        ax2.plot(
+            sensitivity["startup_cost_per_mw"],
+            sensitivity[secondary_column],
+            marker="s",
+            color="tab:orange",
+            label=_objective_label(secondary_column),
+        )
+        ax2.set_ylabel(_objective_label(secondary_column))
         ax2.set_ylim(bottom=0)
+        ax2.legend(loc="upper right")
+
+    best_sc = float(primary_row["startup_cost_per_mw"])
+    ax.axvline(best_sc, color="black", linestyle="--", linewidth=1, label=f"best {primary_objective}: {best_sc:g}")
+    ax.set_xlabel("startup_cost_per_mw")
+    ax.set_ylabel(primary_label)
+    ax.set_title(f"Stage 1 objective curve: primary={primary_objective}")
+    ax.set_ylim(bottom=0)
     ax.grid(True, alpha=0.3)
     ax.legend(loc="upper left")
     _savefig(fig, output_path)
@@ -640,40 +657,56 @@ def _write_interactive_stage1_figures(
 
 
 def _html_objective_curve(sensitivity: pd.DataFrame, primary_row: pd.Series, output_path: Path) -> None:
+    primary_objective = str(primary_row.get("primary_objective", "rmse"))
+    primary_column = _objective_column(primary_objective)
+    primary_label = _objective_label(primary_column)
+    secondary_column = _secondary_objective_column(primary_column, sensitivity)
+    hover_columns = ["RMSE", "MAE", "nrmse", "SSE", "total_abs_MWh", "bias"]
+
     fig = make_subplots(specs=[[{"secondary_y": True}]])
     fig.add_trace(
         go.Scatter(
             x=sensitivity["startup_cost_per_mw"],
-            y=sensitivity["RMSE"],
+            y=sensitivity[primary_column],
             mode="lines+markers",
-            name="RMSE",
-            customdata=sensitivity[["MAE", "bias", "total_abs_MWh"]].to_numpy(),
+            name=f"Primary: {primary_label}",
+            customdata=sensitivity[hover_columns].to_numpy(),
             hovertemplate=(
-                "startup_cost=%{x}<br>RMSE=%{y:.1f} MW"
-                "<br>MAE=%{customdata[0]:.1f} MW"
-                "<br>bias=%{customdata[1]:.1f} MW"
-                "<br>total_abs_MWh=%{customdata[2]:,.0f}<extra></extra>"
+                f"startup_cost=%{{x}}<br>{primary_label}=%{{y:.3f}}"
+                "<br>RMSE=%{customdata[0]:.1f} MW"
+                "<br>MAE=%{customdata[1]:.1f} MW"
+                "<br>NRMSE=%{customdata[2]:.4f}"
+                "<br>SSE=%{customdata[3]:,.0f}"
+                "<br>total_abs_MWh=%{customdata[4]:,.0f}"
+                "<br>bias=%{customdata[5]:.1f} MW<extra></extra>"
             ),
         ),
         secondary_y=False,
     )
-    if "nrmse" in sensitivity:
+    if secondary_column is not None:
         fig.add_trace(
             go.Scatter(
                 x=sensitivity["startup_cost_per_mw"],
-                y=sensitivity["nrmse"],
+                y=sensitivity[secondary_column],
                 mode="lines+markers",
-                name="NRMSE",
-                hovertemplate="startup_cost=%{x}<br>NRMSE=%{y:.4f}<extra></extra>",
+                name=_objective_label(secondary_column),
+                hovertemplate=f"startup_cost=%{{x}}<br>{_objective_label(secondary_column)}=%{{y:.4f}}<extra></extra>",
             ),
             secondary_y=True,
         )
     best_sc = float(primary_row["startup_cost_per_mw"])
-    fig.add_vline(x=best_sc, line_dash="dash", line_color="black")
-    fig.update_layout(title="Stage 1 objective curve", hovermode="x unified")
+    fig.add_vline(
+        x=best_sc,
+        line_dash="dash",
+        line_color="black",
+        annotation_text=f"best {primary_objective}: {best_sc:g}",
+        annotation_position="top",
+    )
+    fig.update_layout(title=f"Stage 1 objective curve: primary={primary_objective}", hovermode="x unified")
     fig.update_xaxes(title_text="startup_cost_per_mw")
-    fig.update_yaxes(title_text="RMSE MW", rangemode="tozero", secondary_y=False)
-    fig.update_yaxes(title_text="NRMSE", rangemode="tozero", secondary_y=True)
+    fig.update_yaxes(title_text=primary_label, rangemode="tozero", secondary_y=False)
+    if secondary_column is not None:
+        fig.update_yaxes(title_text=_objective_label(secondary_column), rangemode="tozero", secondary_y=True)
     _write_html(fig, output_path)
 
 
@@ -1069,3 +1102,22 @@ def _objective_column(primary_objective: str) -> str:
         "total_abs_mwh": "total_abs_MWh",
     }
     return mapping[str(primary_objective).strip().lower()]
+
+
+def _objective_label(column: str) -> str:
+    labels = {
+        "RMSE": "RMSE MW",
+        "SSE": "SSE MW^2",
+        "MAE": "MAE MW",
+        "nrmse": "NRMSE",
+        "total_abs_MWh": "total_abs_MWh",
+    }
+    return labels.get(column, column)
+
+
+def _secondary_objective_column(primary_column: str, sensitivity: pd.DataFrame) -> str | None:
+    if primary_column != "RMSE" and "RMSE" in sensitivity:
+        return "RMSE"
+    if primary_column != "nrmse" and "nrmse" in sensitivity:
+        return "nrmse"
+    return None

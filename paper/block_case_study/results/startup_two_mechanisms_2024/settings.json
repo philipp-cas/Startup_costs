@@ -1,0 +1,62 @@
+{
+  "efficiency_full": 0.6,
+  "efficiency_minimum": 0.5,
+  "mso": 0.3,
+  "online_adder": 12,
+  "startup_hours": [
+    0,
+    0.5
+  ],
+  "selection": "Both examples from the same specified plant. Benefit: suppressed 3-8h episode, observed OFF throughout, surplus below start charge. Bridge: 2-10h no-S OFF gap, S=.5 and actual remain ON (actual >=80%); schedules rejoin same power state; exactly one avoided start, foregone operating surplus between zero and saved restart cost. Each type: closest to median eligible event duration, then greatest normalized error reduction. 12h valid context on both sides.",
+  "interpretation": "Illustrative successful mechanisms selected using observations, not representative or independent validation. Bridging cost includes output differences around shutdown/restart, not just the OFF gap.",
+  "events": [
+    {
+      "kind": "benefit",
+      "unit_id": "11WD2IRG4000061X",
+      "unit_name": "Irsching 4",
+      "capacity_mw": 576.0,
+      "start": 2056,
+      "end": 2060,
+      "window_start": 2044,
+      "window_end": 2072,
+      "event_start_utc": "2024-03-26 16:00:00+00:00",
+      "event_end_utc": "2024-03-26 20:00:00+00:00",
+      "hours": 4,
+      "observed_online_hours": 0,
+      "reduction_absolute_error_capacity_hours": 2.5999999999999996,
+      "operating_surplus_eur_per_mw": 6.373941245421227,
+      "start_cost_eur_per_mw": 35.888062271062275,
+      "gap_start_utc": null,
+      "gap_end_utc": null,
+      "gap_hours": null
+    },
+    {
+      "kind": "bridge",
+      "unit_id": "11WD2IRG4000061X",
+      "unit_name": "Irsching 4",
+      "capacity_mw": 576.0,
+      "start": 239,
+      "end": 245,
+      "window_start": 227,
+      "window_end": 257,
+      "event_start_utc": "2024-01-10 23:00:00+00:00",
+      "event_end_utc": "2024-01-11 05:00:00+00:00",
+      "hours": 6,
+      "observed_online_hours": 6,
+      "reduction_absolute_error_capacity_hours": 5.3999999999999995,
+      "operating_surplus_eur_per_mw": 6.3257951355311945,
+      "start_cost_eur_per_mw": 40.19045073260074,
+      "gap_start_utc": "2024-01-11 00:00:00+00:00",
+      "gap_end_utc": "2024-01-11 04:00:00+00:00",
+      "gap_hours": 4.0
+    }
+  ],
+  "source_sha256": {
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a",
+    "ramp_optimization.py": "ff83fb74bf9f908877ccbb9f82b6a58053eaaede6237697179d861782659d03b",
+    "fixed_parameters.py": "b2e0551f221034abf7313bbd97f6a7f01f33969fc5286bb1807091bedf61ee46"
+  },
+  "selected_unit": "Irsching 4"
+}

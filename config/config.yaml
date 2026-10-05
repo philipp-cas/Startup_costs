@@ -23,6 +23,7 @@ technology:
   #   gas
   #   hard_coal
   #   lignite
+  #   fossil_oil
   profiles:
     gas:
       production_type: "Fossil Gas"
@@ -56,7 +57,7 @@ technology:
         startup_cost_grid_min: 0
         startup_cost_grid_max: 200
         startup_cost_grid_step: 20
-        primary_objective: "rmse"
+        primary_objective: "mae"
     hard_coal:
       production_type: "Fossil Hard coal"
       map_code: "DE_LU"
@@ -87,9 +88,9 @@ technology:
         initial_online_state: 0
       estimation:
         startup_cost_grid_min: 0
-        startup_cost_grid_max: 200
-        startup_cost_grid_step: 20
-        primary_objective: "rmse"
+        startup_cost_grid_max: 500
+        startup_cost_grid_step: 40
+        primary_objective: "mae"
     lignite:
       production_type: "Fossil Brown coal/Lignite"
       map_code: "DE_LU"
@@ -124,9 +125,42 @@ technology:
         initial_online_state: 0
       estimation:
         startup_cost_grid_min: 0
-        startup_cost_grid_max: 200
-        startup_cost_grid_step: 20
-        primary_objective: "rmse"
+        startup_cost_grid_max: 500
+        startup_cost_grid_step: 50
+        primary_objective: "mae"
+    fossil_oil:
+      production_type: "Fossil Oil"
+      map_code: "DE_LU"
+      generation_col: "Fossil Oil_Actual"
+      availability_factor_col: "Fossil Oil_DE_LU"
+      installed_capacity_col: "Fossil Oil_DE_LU"
+      fuel_cost_col: "Oil"
+      co2_t_per_mwh_th: 0.26748
+      psr_type: "B06"
+      capacity_basis: "production_unit_available_capacity"
+      production_unit_capacity_file: "data/processed/fossil_oil_production_unit_capacity.csv"
+      api:
+        output_raw_file: "data/external/entsoe_fossil_oil_outages_raw.csv"
+        output_normalized_file: "data/external/entsoe_fossil_oil_outages_normalized.csv"
+        output_registered_availability_file: "data/processed/fossil_oil_registered_availability.csv"
+        output_production_unit_capacity_units_file: "data/external/entsoe_fossil_oil_production_unit_capacity_units.csv"
+        output_production_unit_capacity_file: "data/processed/fossil_oil_production_unit_capacity.csv"
+      fleet:
+        n_classes: 20
+        eta_min: 0.30
+        eta_max: 0.45
+        delta_eta_mso: 0.05
+        mso_frac: 0.35
+      dispatch:
+        startup_cost_per_mw: 100.0
+        forecast_horizon_hours: 24
+        discount_factor: 1.0
+        initial_online_state: 0
+      estimation:
+        startup_cost_grid_min: 0
+        startup_cost_grid_max: 500
+        startup_cost_grid_step: 50
+        primary_objective: "mae"
 
 paths:
   parfum_repo: "C:/Users/Philipp.Castro/OneDrive - Universitaet Duisburg-Essen/Dokumente/Git/ParFUM_FeVEA"
@@ -354,7 +388,7 @@ estimation:
   startup_cost_grid_min: 0
   startup_cost_grid_max: 200
   startup_cost_grid_step: 20
-  primary_objective: "rmse"
+  primary_objective: "mae"
   compare_against: "flexible_generation"
 
 sample:

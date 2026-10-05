@@ -1,0 +1,89 @@
+[2026-07-03 01:53:15] Starting gas (1/3)
+[2026-07-03 01:53:18] gas: window 1/8 2018-01-01 to 2019-01-01
+[2026-07-03 01:53:18] gas: query 1/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 01:53:47] gas: query 1/32 returned 2033 rows
+[2026-07-03 01:53:47] gas: query 2/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced
+[2026-07-03 01:53:56] gas: query 2/32 returned 575 rows
+[2026-07-03 01:53:57] gas: query 3/32 UnavailabilityOfProductionUnits_15.1.C_D Planned
+[2026-07-03 01:54:25] gas: query 3/32 returned 1502 rows
+[2026-07-03 01:54:25] gas: query 4/32 UnavailabilityOfProductionUnits_15.1.C_D Forced
+[2026-07-03 01:54:29] gas: query 4/32 returned 18 rows
+[2026-07-03 01:54:29] gas: window 2/8 2019-01-01 to 2020-01-01
+[2026-07-03 01:54:29] gas: query 5/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 01:55:33] gas: query 5/32 returned 7647 rows
+[2026-07-03 01:55:34] gas: query 6/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced
+[2026-07-03 01:56:08] gas: query 6/32 returned 2339 rows
+[2026-07-03 01:56:08] gas: query 7/32 UnavailabilityOfProductionUnits_15.1.C_D Planned
+[2026-07-03 01:57:20] gas: query 7/32 returned 3966 rows
+[2026-07-03 01:57:20] gas: query 8/32 UnavailabilityOfProductionUnits_15.1.C_D Forced
+[2026-07-03 01:57:25] gas: query 8/32 returned 169 rows
+[2026-07-03 01:57:25] gas: window 3/8 2020-01-01 to 2021-01-01
+[2026-07-03 01:57:25] gas: query 9/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 01:58:25] gas: query 9/32 returned 10007 rows
+[2026-07-03 01:58:25] gas: query 10/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced
+[2026-07-03 01:58:51] gas: query 10/32 returned 2133 rows
+[2026-07-03 01:58:51] gas: query 11/32 UnavailabilityOfProductionUnits_15.1.C_D Planned
+[2026-07-03 01:59:12] gas: query 11/32 returned 1183 rows
+[2026-07-03 01:59:12] gas: query 12/32 UnavailabilityOfProductionUnits_15.1.C_D Forced
+[2026-07-03 01:59:15] gas: query 12/32 returned 98 rows
+[2026-07-03 01:59:15] gas: window 4/8 2021-01-01 to 2022-01-01
+[2026-07-03 01:59:15] gas: query 13/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 02:01:06] gas: query 13/32 returned 8855 rows
+[2026-07-03 02:01:06] gas: query 14/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced
+[2026-07-03 02:02:46] gas: query 14/32 returned 2299 rows
+[2026-07-03 02:02:46] gas: query 15/32 UnavailabilityOfProductionUnits_15.1.C_D Planned
+[2026-07-03 02:03:38] gas: query 15/32 returned 3028 rows
+[2026-07-03 02:03:38] gas: query 16/32 UnavailabilityOfProductionUnits_15.1.C_D Forced
+[2026-07-03 02:04:00] gas: query 16/32 returned 885 rows
+[2026-07-03 02:04:00] gas: window 5/8 2022-01-01 to 2023-01-01
+[2026-07-03 02:04:00] gas: query 17/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 02:05:46] gas: query 17/32 returned 9237 rows
+[2026-07-03 02:05:46] gas: query 18/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced
+[2026-07-03 02:06:36] gas: query 18/32 returned 2126 rows
+[2026-07-03 02:06:36] gas: query 19/32 UnavailabilityOfProductionUnits_15.1.C_D Planned
+[2026-07-03 02:07:48] gas: query 19/32 returned 3798 rows
+[2026-07-03 02:07:48] gas: query 20/32 UnavailabilityOfProductionUnits_15.1.C_D Forced
+[2026-07-03 02:08:18] gas: query 20/32 returned 895 rows
+[2026-07-03 02:08:18] gas: window 6/8 2023-01-01 to 2024-01-01
+[2026-07-03 02:08:18] gas: query 21/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 02:09:58] gas: query 21/32 returned 9871 rows
+[2026-07-03 02:09:58] gas: query 22/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced
+[2026-07-03 02:11:01] gas: query 22/32 returned 1889 rows
+[2026-07-03 02:11:01] gas: query 23/32 UnavailabilityOfProductionUnits_15.1.C_D Planned
+[2026-07-03 02:12:21] gas: query 23/32 returned 2883 rows
+[2026-07-03 02:12:21] gas: query 24/32 UnavailabilityOfProductionUnits_15.1.C_D Forced
+[2026-07-03 02:12:35] gas: query 24/32 returned 441 rows
+[2026-07-03 02:12:35] gas: window 7/8 2024-01-01 to 2025-01-01
+[2026-07-03 02:12:35] gas: query 25/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 02:13:46] gas: query 25/32 returned 9007 rows
+[2026-07-03 02:13:46] gas: query 26/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced
+[2026-07-03 02:14:13] gas: query 26/32 returned 1813 rows
+[2026-07-03 02:14:13] gas: query 27/32 UnavailabilityOfProductionUnits_15.1.C_D Planned
+[2026-07-03 02:14:57] gas: query 27/32 returned 2779 rows
+[2026-07-03 02:14:57] gas: query 28/32 UnavailabilityOfProductionUnits_15.1.C_D Forced
+[2026-07-03 02:15:13] gas: query 28/32 returned 309 rows
+[2026-07-03 02:15:13] gas: window 8/8 2025-01-01 to 2026-01-01
+[2026-07-03 02:15:13] gas: query 29/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 02:17:00] gas: query 29/32 returned 8391 rows
+[2026-07-03 02:17:00] gas: query 30/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced
+[2026-07-03 02:17:35] gas: query 30/32 returned 1362 rows
+[2026-07-03 02:17:35] gas: query 31/32 UnavailabilityOfProductionUnits_15.1.C_D Planned
+[2026-07-03 02:18:58] gas: query 31/32 returned 4394 rows
+[2026-07-03 02:18:58] gas: query 32/32 UnavailabilityOfProductionUnits_15.1.C_D Forced
+[2026-07-03 02:19:06] gas: query 32/32 returned 516 rows
+[2026-07-03 02:19:08] Building registered availability for gas: raw_rows=103795, normalized_rows=23215
+[2026-07-03 02:19:33] Finished gas: registered_rows=70128, output=C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\alternative_thermal_availability_timeseries\inputs\gas_registered_availability.csv
+[2026-07-03 02:19:33] Starting hard_coal (2/3)
+[2026-07-03 02:19:33] hard_coal: window 1/8 2018-01-01 to 2019-01-01
+[2026-07-03 02:19:33] hard_coal: query 1/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 02:20:08] hard_coal: query 1/32 returned 2033 rows
+[2026-07-03 02:20:08] hard_coal: query 2/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced
+[2026-07-03 02:20:33] hard_coal: query 2/32 returned 575 rows
+[2026-07-03 02:20:33] hard_coal: query 3/32 UnavailabilityOfProductionUnits_15.1.C_D Planned
+[2026-07-03 02:21:10] hard_coal: query 3/32 returned 1502 rows
+[2026-07-03 02:21:10] hard_coal: query 4/32 UnavailabilityOfProductionUnits_15.1.C_D Forced
+[2026-07-03 02:21:13] hard_coal: query 4/32 returned 18 rows
+[2026-07-03 02:21:13] hard_coal: window 2/8 2019-01-01 to 2020-01-01
+[2026-07-03 02:21:13] hard_coal: query 5/32 UnavailabilityOfGenerationUnits_15.1.A_B Planned
+[2026-07-03 02:22:34] hard_coal: query 5/32 returned 7647 rows
+[2026-07-03 02:22:34] hard_coal: query 6/32 UnavailabilityOfGenerationUnits_15.1.A_B Forced

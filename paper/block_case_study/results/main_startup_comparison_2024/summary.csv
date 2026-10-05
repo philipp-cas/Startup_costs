@@ -1,0 +1,3 @@
+startup_hours,unit_hours,equal_unit_mean_mae_percent_capacity,pooled_unit_hour_mae_mw,observed_starts,modeled_starts,starts_same_hour,pooled_start_f1,sum_absolute_start_count_error,observed_online_hours,modeled_online_hours
+0.0,32468,15.4710058455567,78.62733229641495,654,1350,247,0.2465069860279441,696,7903,9805
+0.8,32468,13.579140152744083,70.15779428976224,654,466,154,0.275,212,7903,7556

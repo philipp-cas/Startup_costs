@@ -1,0 +1,947 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{A Dynamic Start-Up Cost Extension for Fundamental Electricity Market Models}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Overview}
+\label{sec:overview}
+
+Start-up costs are inherently intertemporal and are therefore difficult torepresent in static fundamental merit-order models. While variable fuel and emission costs can be assigned directly to each unit of output, start-up costs are incurred only when a unit transitions from an offline to an online state. The decision to start a unit therefore depends on expected future operating profits rather than on current marginal costs alone. As a result, start-up costs generate state dependence, hysteresis, and persistence in generation decisions.
+
+The objective of this framework is to incorporate this mechanism into a (parsimonious) fundamental electricity market model. The central idea is not to add start-up costs as mark-ups on marginal generation costs. Instead, start-up costs determine the dynamic availability of flexible thermal capacity. This dynamic availability then affects market clearing and, through the fundamental model, the resulting electricity prices.
+
+The framework is organized in three steps. First, we derive the relevant economic mechanism from a unit-level Bellman problem. This shows why a positive current operating margin is not sufficient for starting a previously offline unit and why minimum-load operation can be optimal as an online operating mode with reduced current output. Second, we conduct a first-stage historical validation. This validation asks whether a Bellman-inspired rolling-horizon decision rule can reproduce observed German thermal generation better than a static merit-order benchmark when prices are treated as observed and exogenous. Third, we formulate the integration of the calibrated start-up-cost rule into the ParFUM fundamental market model. In this model stage, thermal online states, minimum-load generation, dynamically available capacity, and electricity prices are linked through an iterative price-quantity coupling.
+
+The key contribution is therefore the transfer of the start-up-cost logic into a fundamental market model. Historical state paths are not imposed on ParFUM. Instead, the calibrated decision rule and its parameter values are transferred, while thermal states are recomputed recursively within the model. ParFUM first generates a price path, the start-up module uses this price path to determine dynamic thermal availability, and ParFUM is then rerun conditional on the resulting availability. This procedure is repeated until prices and thermal quantities no longer materially change. Price endogeneity is thus addressed through the iterative interaction between the start-up module and the market-clearing model.
+
+\section{Unit-Level Dynamic Problem}
+\label{sec:unit_problem}
+
+Consider a thermal generation unit with normalized available capacity
+\(C_t^{\mathrm{avail}}=1\) in period \(t\). Time is discrete,
+\(t=0,1,2,\ldots\), and the unit chooses one of three operating modes,
+\[
+a_t \in \{0,m,1\},
+\]
+where \(a_t=0\) denotes the offline mode, \(a_t=m\) denotes operation at the minimum stable operation level (mso), and \(a_t=1\) denotes operation at full load. The parameter \(m\in(0,1)\) is the mso share. Although \(a_t\) is written as a numerical value, it should be interpreted as a discrete operating-mode choice. The values \(0\), \(m\), and \(1\) encode the corresponding output shares of available capacity. This notation maps each feasible operating mode maps one-to-one into a normalized output level. Output is therefore given by
+\[
+q_t(a_t)=a_t.
+\]
+
+We distinguish between the current operating mode \(a_t\) and the online state
+\[
+s_t := \mathbf{1}\{a_t>0\}\in\{0,1\}.
+\]
+The state variable is deliberately coarser than the action space. It records only the information that is relevant for future start-up costs, namely whether the unit is online or offline. Both minimum-load and full-load operation therefore correspond to the same online state, \(s_t=1\). This distinction is important because (in the baseline model, where) we abstract from ramping constraints, minimum up- and down-time constraints, shutdown costs, and additional adjustment costs between mso and full load,  the only dynamic information carried from one period to the next is whether the unit is online or offline. \textit{(Erweituerung über einen größeren state space sicherlich möglich)}
+
+Let \(\mathcal{F}_t\) denote the information set available at the beginning of period \(t\), and define
+\[
+\mathbb{E}_t[\cdot] := \mathbb{E}[\cdot\mid \mathcal{F}_t].
+\]
+At the unit level, the electricity price process is initially treated as given. This price-taking benchmark isolates the intertemporal operating mechanism induced by start-up costs. Endogenous price formation is introduced later through the coupling with the fundamental market model.
+
+\subsection{Efficiency and Variable Costs}
+\label{subsec:efficiency_costs}
+
+Each unit is characterized by a full-load efficiency parameter \(\eta\).
+Efficiency at mso is lower than full-load efficiency by a fixed amount
+\(\delta_\eta>0\):
+\[
+\eta^{\mathrm{full}}=\eta,
+\qquad
+\eta^{\mathrm{mso}}=\eta-\delta_\eta,
+\]
+where \(\eta-\delta_\eta>0\).
+
+Let \(c_t^{\mathrm{fuel}}\) denote the time-varying cost of thermal input, including fuel and emission costs. \textit{(additional variable costs könnten ergänzt werden)} (Variable costs are assumed to be proportional to output and inversely related to efficiency.) Hence, marginal generation costs at full load and mso are
+\[
+MC_t^{\mathrm{full}}(\eta)
+=
+\frac{c_t^{\mathrm{fuel}}}{\eta},
+\qquad
+MC_t^{\mathrm{mso}}(\eta)
+=
+\frac{c_t^{\mathrm{fuel}}}{\eta-\delta_\eta}.
+\]
+Operating profits in the three modes are therefore
+\begin{align}
+\pi_t(0,\eta) &= 0, \label{eq:pi_off}\\
+\pi_t(m,\eta)
+&=
+\left(
+p_t-MC_t^{\mathrm{mso}}(\eta)
+\right)m, \label{eq:pi_mso}\\
+\pi_t(1,\eta)
+&=
+p_t-MC_t^{\mathrm{full}}(\eta). \label{eq:pi_full}
+\end{align}
+
+\subsection{Start-Up Costs and Bellman Equation}
+\label{subsec:bellman}
+
+Switching from the offline state to any online mode incurs a fixed start-up cost \(\kappa>0\). Start-up costs in period \(t\) are therefore
+\[
+\kappa\mathbf{1}\{s_{t-1}=0,\ a_t>0\}.
+\]
+The lagged online state \(s_{t-1}\) is a state variable because it determines whether choosing an online action in period \(t\) triggers start-up costs. This stored state is the source of path dependence. The same current price and cost conditions can lead to different decisions depending on whether the unit was online or offline in the previous period. If the unit was offline, choosing any online mode requires recovering the fixed start-up cost. If the unit was already online, the same online choice does not trigger a new start-up cost. 
+
+The unit's value function is given by
+\begin{equation}
+V_t(s_{t-1},\eta)
+=
+\max_{a_t\in\{0,m,1\}}
+\left\{
+\pi_t(a_t,\eta)
+-
+\kappa\mathbf{1}\{s_{t-1}=0,\ a_t>0\}
++
+\beta\mathbb{E}_t
+\left[
+V_{t+1}(\mathbf{1}\{a_t>0\},\eta)
+\right]
+\right\},
+\label{eq:bellman_unit}
+\end{equation}
+where \(\beta\in(0,1]\) is the discount factor.
+
+The current operating choice \(a_t\) determines the next-period online state through \(s_t=\mathbf{1}\{a_t>0\}\). This is the source of the dynamic structure: choosing to remain online today may be costly in the current period, but it can be valuable because it avoids future start-up costs.
+
+A positive current full-load contribution margin is therefore not a sufficient start condition. Starting is optimal only if the value of entering the online state, including expected future operating opportunities, exceeds the value of remaining offline by at least the start-up cost. Through this model, start-up costs do not affect the marginal cost of producing an additional unit of electricity once the unit is online. They only create a wedge between starting from the offline state and continuing operation from the online state.
+
+\section{Action-Specific Values and Decision Rules}
+\label{sec:decision_rules}
+
+The Bellman equation can be solved structurally by comparing the value of each feasible action. For \(a\in\{0,m,1\}\), define the action-specific value
+\begin{equation}
+W_t^a(s_{t-1},\eta)
+:=
+\pi_t(a,\eta)
+-
+\kappa\mathbf{1}\{s_{t-1}=0,\ a>0\}
++
+\beta\mathbb{E}_t
+\left[
+V_{t+1}(\mathbf{1}\{a>0\},\eta)
+\right].
+\label{eq:action_value}
+\end{equation}
+Then
+\begin{equation}
+V_t(s_{t-1},\eta)
+=
+\max
+\left\{
+W_t^0(s_{t-1},\eta),
+W_t^m(s_{t-1},\eta),
+W_t^1(s_{t-1},\eta)
+\right\}.
+\label{eq:value_max_actions}
+\end{equation}
+The optimal policy is
+\begin{equation}
+a_t^*(s_{t-1},\eta)
+=
+\arg\max_{a\in\{0,m,1\}}
+W_t^a(s_{t-1},\eta).
+\label{eq:optimal_policy}
+\end{equation}
+
+The value of choosing the offline mode is
+\begin{equation}
+W_t^0(s_{t-1},\eta)
+=
+\beta\mathbb{E}_t
+\left[
+V_{t+1}(0,\eta)
+\right].
+\label{eq:W0}
+\end{equation}
+The value of choosing mso is
+\begin{equation}
+W_t^m(s_{t-1},\eta)
+=
+\pi_t(m,\eta)
+-
+\kappa\mathbf{1}\{s_{t-1}=0\}
++
+\beta\mathbb{E}_t
+\left[
+V_{t+1}(1,\eta)
+\right],
+\label{eq:Wm}
+\end{equation}
+and the value of choosing full load is
+\begin{equation}
+W_t^1(s_{t-1},\eta)
+=
+\pi_t(1,\eta)
+-
+\kappa\mathbf{1}\{s_{t-1}=0\}
++
+\beta\mathbb{E}_t
+\left[
+V_{t+1}(1,\eta)
+\right].
+\label{eq:W1}
+\end{equation}
+Minimum-load and full-load operation have the same continuation value because both modes imply that the unit is online in the next period.
+
+\subsection{Start Decision}
+\label{subsec:start_decision}
+
+If the unit was offline in the previous period, \(s_{t-1}=0\), becoming online requires paying start-up costs. The unit starts if either mso or full load yields a value above the offline value:
+\begin{equation}
+\max
+\left\{
+W_t^m(0,\eta),
+W_t^1(0,\eta)
+\right\}
+\ge
+W_t^0(0,\eta).
+\label{eq:start_condition_general}
+\end{equation}
+Equivalently,
+\begin{equation}
+\max_{a\in\{m,1\}}
+\left\{
+\pi_t(a,\eta)
++
+\beta\mathbb{E}_t
+\left[
+V_{t+1}(1,\eta)-V_{t+1}(0,\eta)
+\right]
+\right\}
+\ge
+\kappa.
+\label{eq:start_condition}
+\end{equation}
+The start decision compares the current and expected future value of entering the online state with the fixed start-up cost. While this formulation deliberately allows an unit to choose $a_t = m$ after being in the offline state, in the baseline setting mso is only relevant as state-preserving action for units that are already online. This holds because if \(\pi_t(1,\eta) < 0 \), due to the lower efficiency at mso, also \(\pi_t(m,\eta) < 0 \). Since there are no additional ramping constraints, there are no reasons to switch from the off state if the operative profit is not positive in the current hour.
+
+\subsection{Stay-Online versus Shutdown Decision}
+\label{subsec:stay_online}
+
+If the unit is already online, \(s_{t-1}=1\), remaining online does not require paying start-up costs. The unit remains online if
+\begin{equation}
+\max
+\left\{
+W_t^m(1,\eta),
+W_t^1(1,\eta)
+\right\}
+\ge
+W_t^0(1,\eta).
+\label{eq:stay_condition_general}
+\end{equation}
+Equivalently,
+\begin{equation}
+\max_{a\in\{m,1\}}
+\left\{
+\pi_t(a,\eta)
++
+\beta\mathbb{E}_t
+\left[
+V_{t+1}(1,\eta)-V_{t+1}(0,\eta)
+\right]
+\right\}
+\ge
+0.
+\label{eq:stay_condition}
+\end{equation}
+The stay-online condition is weaker than the start condition because no fixed start-up cost has to be recovered. Equations \eqref{eq:start_condition} and \eqref{eq:stay_condition} show that the start and stay-online decisions differ only by the fixed start-up cost. To make this wedge explicit, define the net value of being online rather than offline as
+\begin{equation}
+\Phi_t(\eta)
+:=
+\max_{a\in\{m,1\}}
+\left\{
+\pi_t(a,\eta)
++
+\beta\mathbb{E}_t
+\left[
+V_{t+1}(1,\eta)-V_{t+1}(0,\eta)
+\right]
+\right\}.
+\label{eq:online_value_phi}
+\end{equation}
+A previously offline unit starts if
+\begin{equation}
+\Phi_t(\eta)\ge \kappa,
+\label{eq:phi_start}
+\end{equation}
+whereas an already online unit remains online if
+\begin{equation}
+\Phi_t(\eta)\ge 0.
+\label{eq:phi_stay}
+\end{equation}
+The wedge between the start and stay-online conditions is therefore exactly the fixed start-up cost \(\kappa\).
+
+\subsection{Full Load versus mso}
+\label{subsec:full_vs_mso}
+
+Conditional on being online, the unit chooses full load rather than mso if
+\begin{equation}
+W_t^1(s_{t-1},\eta)
+\ge
+W_t^m(s_{t-1},\eta).
+\label{eq:full_vs_mso_condition}
+\end{equation}
+Using \eqref{eq:Wm} and \eqref{eq:W1}, this condition reduces to
+\begin{equation}
+\pi_t(1,\eta)\ge \pi_t(m,\eta).
+\label{eq:full_condition}
+\end{equation}
+The start-up cost term cancels because both \(m\) and \(1\) are online modes. The continuation value also cancels because both choices imply the same next-period online state. Thus, in the absence of ramping constraints or switching costs between mso and full load, the dispatch choice within the online state is static. Dynamic considerations determine whether the unit should be online at all. Conditional on being online, the choice between minimum load and full load is governed by the contribution margin in $t$.
+
+Minimum-load operation can be valuable because it allows the unit to remain in the online state while producing less. It can therefore potentially reduce the loss, while preserving the ability to continue operation in subsequent periods without incurring new start-up costs. However, this only holds if the effect of the output reduction outweighs the effects of the efficiency loss.
+
+\section{Theoretical Implications}
+\label{sec:theoretical_implications}
+
+\begin{proposition}[Hysteresis induced by start-up costs]
+Let \(\Phi_t(\eta)\) be defined as in \eqref{eq:online_value_phi}. If \(\kappa>0\), the set of efficiency types that start from the offline state is a subset of the set of efficiency types that remain online from the online state:
+\[
+\{\eta:\Phi_t(\eta)\ge \kappa\}
+\subseteq
+\{\eta:\Phi_t(\eta)\ge 0\}.
+\]
+If \(\Phi_t(\eta)\) is weakly increasing in \(\eta\) and the corresponding cutoffs exist, the start cutoff is weakly higher than the stay-online cutoff.
+\end{proposition}
+
+\emph{Proof sketch.}
+Starting from the offline state requires \(\Phi_t(\eta)\ge\kappa\), whereas remaining online requires \(\Phi_t(\eta)\ge0\). Since \(\kappa>0\), every type that satisfies the start condition also satisfies the stay-online condition.
+
+\begin{proposition}[Role of minimum-load operation]
+Under the binary online-state representation \(s_t=\mathbf{1}\{a_t>0\}\), and in the absence of ramping constraints or adjustment costs between mso and full load, minimum-load operation does not generate a distinct continuation value relative to full-load operation. Its role is to allow the unit to remain online while producing less than full load.
+\end{proposition}
+
+
+mso can therefore be optimal when remaining online is valuable. However, it only dominates  full-load operation if the output reduction has a higher effect on the contribution margin than the reduced efficiency at the mso level. 
+
+\emph{Proof sketch.}
+Using \eqref{eq:Wm} and \eqref{eq:W1}, both minimum-load and full-load operation imply the same next-period state \(s_t=1\). Hence, the continuation value is identical for both actions. The comparison between mso and full load therefore reduces to the static comparison of current operating profits in \eqref{eq:full_condition}.
+
+\begin{proposition}[Cutoff structure under efficiency heterogeneity]
+Let \(\Phi_t(\eta)\) be defined as in \eqref{eq:online_value_phi}, and define the full-load margin relative to minimum-load operation as
+\[
+\Delta_t^{\mathrm{full}}(\eta)
+:=
+\pi_t(1,\eta)-\pi_t(m,\eta).
+\]
+Suppose that \(\Phi_t(\eta)\) and
+\(\Delta_t^{\mathrm{full}}(\eta)\) are weakly increasing in \(\eta\). Then the start, stay-online, and full-load decisions can be represented by efficiency cutoffs (when the corresponding cutoff values exist). A previously offline unit starts if
+\[
+\Phi_t(\eta)\ge \kappa,
+\]
+an already online unit remains online if
+\[
+\Phi_t(\eta)\ge 0,
+\]
+and, conditional on being online, the unit chooses full load if
+\[
+\Delta_t^{\mathrm{full}}(\eta)\ge 0.
+\]
+\end{proposition}
+
+
+Under the stated conditions, the sets of efficiency types satisfying these inequalities are upper intervals. Their lower boundaries define the start, stay-online, and full-load cutoffs, respectively:
+\[
+\eta_t^{\mathrm{start}},
+\qquad
+\eta_t^{\mathrm{stop}},
+\qquad
+\eta_t^{\mathrm{full}}.
+\]
+
+\emph{Proof sketch.}
+...
+
+\section{Aggregation from Units to the Thermal Fleet}
+\label{sec:aggregation}
+
+The unit-level problem describes the operating decision of a single thermal unit. To obtain a representation that can be used in an aggregate fundamental market model, we approximate each thermal technology by a finite number of synthetic efficiency classes. The technology index is
+\[
+j\in\mathcal{J}
+=
+\{\mathrm{gas},\mathrm{hard\ coal},\mathrm{lignite}\},
+\]
+and, within each technology \(j\), classes are indexed by
+\[
+i=1,\ldots,N_j.
+\]
+The classes do not need to correspond to individual physical plants. Instead, they provide a discrete approximation to the heterogeneity of the technology fleet. Let \(C_{j,t}^{\mathrm{flex}}\) denote the flexible available capacity of technology \(j\) (no other cosntraints(mustrun)). In the baseline specification, this capacity is distributed equally across synthetic classes:
+\[
+C_{i,j,t}
+=
+\frac{C_{j,t}^{\mathrm{flex}}}{N_j}.
+\]
+Class efficiencies are evenly distributed over the technology-specific efficiency interval:
+\[
+\eta_{i,j}
+=
+\underline{\eta}_j
++
+\frac{i-1}{N_j-1}
+\left(
+\overline{\eta}_j-\underline{\eta}_j
+\right),
+\qquad
+i=1,\ldots,N_j.
+\]
+Thus, the class index \(i\) orders capacity blocks by efficiency within a technology. More efficient classes have lower variable costs and are therefore expected to start earlier, remain online longer, and operate at full load under lower prices.
+
+Each class is characterized by available capacity \(C_{i,j,t}\), full-load efficiency \(\eta_{i,j}\), previous online state \(s_{i,j,t-1}\in\{0,1\}\), and an operating action
+\[
+a_{i,j,t}\in\{0,m_j,1\}.
+\]
+The class-level online state evolves according to
+\[
+s_{i,j,t}=\mathbf{1}\{a_{i,j,t}>0\}.
+\]
+
+Aggregate flexible generation of technology \(j\) is obtained by summing class-level output:
+\begin{equation}
+Q_{j,t}^{\mathrm{flex}}
+=
+\sum_{i=1}^{N_j}
+a_{i,j,t}C_{i,j,t}.
+\label{eq:aggregate_flexible_generation}
+\end{equation}
+The extensive margin is captured by the number and capacity of classes with
+\(a_{i,j,t}>0\), while the intensive margin is captured by whether online classes operate at mso or at full load.
+
+The same class-level decisions imply aggregate dynamic state variables. Newly started capacity is
+\begin{equation}
+C_{j,t}^{\mathrm{new}}
+=
+\sum_{i=1}^{N_j}
+C_{i,j,t}
+\mathbf{1}\{s_{i,j,t-1}=0,\ a_{i,j,t}>0\},
+\label{eq:new_started_capacity}
+\end{equation}
+while capacity that remains online from the previous period is
+\begin{equation}
+C_{j,t}^{\mathrm{remain}}
+=
+\sum_{i=1}^{N_j}
+C_{i,j,t}
+\mathbf{1}\{s_{i,j,t-1}=1,\ a_{i,j,t}>0\}.
+\label{eq:remaining_online_capacity}
+\end{equation}
+Total online flexible capacity is therefore
+\begin{equation}
+C_{j,t}^{\mathrm{online}}
+=
+C_{j,t}^{\mathrm{new}}
++
+C_{j,t}^{\mathrm{remain}}.
+\label{eq:online_capacity}
+\end{equation}
+Offline flexible capacity is
+\begin{equation}
+C_{j,t}^{\mathrm{off}}
+=
+\sum_{i=1}^{N_j}
+C_{i,j,t}
+\mathbf{1}\{a_{i,j,t}=0\}.
+\label{eq:offline_capacity}
+\end{equation}
+
+Minimum-load generation is
+\begin{equation}
+Q_{j,t}^{\mathrm{mso}}
+=
+\sum_{i=1}^{N_j}
+m_jC_{i,j,t}
+\mathbf{1}\{a_{i,j,t}=m_j\},
+\label{eq:mso_generation}
+\end{equation}
+and full-load generation is
+\begin{equation}
+Q_{j,t}^{\mathrm{full}}
+=
+\sum_{i=1}^{N_j}
+C_{i,j,t}
+\mathbf{1}\{a_{i,j,t}=1\}.
+\label{eq:full_generation}
+\end{equation}
+Hence,
+\begin{equation}
+Q_{j,t}^{\mathrm{flex}}
+=
+Q_{j,t}^{\mathrm{mso}}
++
+Q_{j,t}^{\mathrm{full}}.
+\label{eq:flex_generation_decomposition}
+\end{equation}
+
+This aggregation describes simulated generation in the stand-alone dynamic dispatch representation used for historical validation. In the later ParFUM integration, the same class-level online states are used differently: they construct a dynamic availability layer. In that setting, online classes determine minimum-load pre-dispatch generation and the remaining dynamically available capacity that can enter ParFUM's market clearing.
+
+\section{Operational Approximation: Rolling-Horizon Decision Rule}
+\label{sec:rolling_horizon_dp}
+
+The Bellman equation provides the theoretical structure of the start-up problem. Solving the full dynamic program over an entire sample or model horizon would imply that an unrealistic amount of information is available. For the historical validation and for the later integration into ParFUM, we therefore use a rolling-horizon approximation.
+
+At each hour \(t\), each class evaluates alternative operating paths over a
+short forecast horizon
+\[
+\mathcal{H}_t=\{t,t+1,\ldots,t+H-1\}.
+\]
+In the baseline specification, \(H=24\) hours. The initial condition for this
+finite-horizon problem is the stored online state from the previous hour,
+\[
+s_{i,j,t-1}.
+\]
+This state determines whether choosing an online action in the first hour of the horizon triggers start-up costs. Let \(p_{\tau|t}^{\mathrm{exp}}\) denote the price expected at time \(t\) for hour \(\tau\in\mathcal{H}_t\). Aditionally we set $\beta = 1$ for the whole horizon.  Over the rolling window, class \(i\) of technology \(j\) solves
+
+\begin{equation}
+\max_{\{a_{i,j,\tau}\}_{\tau=t}^{t+H-1}}
+\sum_{\tau=t}^{t+H-1}
+\beta^{\tau-t}
+\left[
+\pi_{\tau}
+\left(
+a_{i,j,\tau},
+p_{\tau|t}^{\mathrm{exp}},
+\eta_{i,j}
+\right)
+-
+\kappa_{i,j,\tau}
+\mathbf{1}\{s_{i,j,\tau-1}=0,\ a_{i,j,\tau}>0\}
+\right]
++
+\beta^H \widetilde V_{t+H}(s_{i,j,t+H-1}),
+\label{eq:rolling_horizon_problem}
+\end{equation}
+subject to
+\[
+a_{i,j,\tau}\in\{0,m_j,1\},
+\qquad
+s_{i,j,\tau}=\mathbf{1}\{a_{i,j,\tau}>0\}.
+\]
+The term \(\widetilde V_{t+H}\) denotes an approximate terminal value. In the baseline implementation, we set \(\widetilde V_{t+H}(s)=0\). Only the first action of the optimal path is implemented,
+\[
+a_{i,j,t}=a_{i,j,t}^{*}.
+\]
+The corresponding online state is stored as
+\[
+s_{i,j,t}=\mathbf{1}\{a_{i,j,t}>0\},
+\]
+and becomes the initial state for the next rolling problem at \(t+1\). The approach therefore corresponds to a receding-horizon decision rule.
+
+This approximation preserves the key economic mechanism of the Bellman problem: a previously offline class starts only if the expected value of becoming online over the forecast horizon justifies paying the start-up cost, while a previously online class may remain online at mso to avoid future start-up costs. At the same time, the approach avoids full-sample perfect foresight because classes evaluate only a short forecast window and implement only the first action.
+
+\section{Historical Validation Prior to ParFUM Integration}
+\label{sec:historical_validation}
+
+Before integrating the start-up-cost logic into ParFUM, we evaluate whether the proposed dynamic operating rule adds explanatory power relative to a static merit-order benchmark. This historical validation is a preliminary model stage. Its purpose is twofold. First, it tests whether the Bellman-inspired rolling-horizon rule improves the reproduction of observed flexible thermal generation. Second, it provides implied start-up-cost parameters that can later be transferred to the ParFUM integration.
+
+ParFUM is not executed during this validation stage. Observed electricity prices are treated as exogenous inputs, and simulated generation decisions do not affect market-clearing prices. The results therefore evaluate the dynamic operating logic conditional on observed prices. They do not constitute a price-endogenous market equilibrium or a ParFUM coupling.
+
+The historical state paths generated in this validation exercise, including online capacity, offline capacity, minimum-load generation, starts, and shutdowns, are used only as diagnostic outputs. The transferable objects are the calibrated decision rule and its parameter values. In the planned ParFUM integration, thermal operating states will be recomputed recursively using prices generated by the fundamental market model.
+
+\subsection{General Validation Setup}
+\label{subsec:general_validation_setup}
+
+We apply the validation framework to the thermal generation technologies,
+\[
+\mathcal{J}
+=
+\{\mathrm{gas},\mathrm{hard\ coal},\mathrm{lignite}\}.
+\]
+For each technology \(j\in\mathcal{J}\), the rolling-horizon dynamic model is compared to a static merit-order benchmark using observed generation data. Start-up cost parameters enter this comparison as calibration parameters. They determine the strength of state dependence in the dynamic model, but they are not the primary object of interest. The primary object of interest is the improvement in reproducing observed flexible generation relative to the static benchmark.
+
+Observed generation is decomposed into a non-flexible component and a flexible component:
+\[
+Q_{j,t}^{\mathrm{obs}}
+=
+\widehat Q_{j,t}^{\mathrm{must-run}}
++
+Q_{j,t}^{\mathrm{flex,obs}}.
+\]
+The flexible component is defined as
+\begin{equation}
+Q_{j,t}^{\mathrm{flex,obs}}
+=
+\max\left\{
+Q_{j,t}^{\mathrm{obs}}
+-
+\widehat Q_{j,t}^{\mathrm{must-run}},
+0
+\right\}.
+\label{eq:flex_obs_tech}
+\end{equation}
+Similarly, flexible available capacity is defined as
+\begin{equation}
+C_{j,t}^{\mathrm{flex}}
+=
+\max\left\{
+C_{j,t}^{\mathrm{avail}}
+-
+\widehat Q_{j,t}^{\mathrm{must-run}},
+0
+\right\}.
+\label{eq:flex_capacity_tech}
+\end{equation}
+The must-run component is not allocated to the synthetic efficiency classes. The classes represent only the flexible, electricity-price-responsive part of each thermal technology.
+
+For each technology \(j\), flexible available capacity is distributed across
+\(N_j\) synthetic efficiency classes. Class \(i\) has capacity \(C_{i,j,t}\),
+full-load efficiency \(\eta_{i,j}\), and mso share \(m_j\).
+We assign equal capacity shares:
+\[
+C_{i,j,t}
+=
+\frac{C_{j,t}^{\mathrm{flex}}}{N_j}.
+\]
+Class efficiencies are constructed as a deterministic grid over the technology-specific efficiency interval:
+\[
+\eta_{i,j}
+\in
+[\underline{\eta}_j,\overline{\eta}_j].
+\]
+
+Minimum-load efficiency is given by
+\[
+\eta_{i,j}^{\mathrm{mso}}
+=
+\eta_{i,j}-\delta_{\eta,j},
+\]
+where \(\delta_{\eta,j}>0\) captures the efficiency loss under minimum-load operation. Start-up costs are specified as a technology-specific uniform cost per MW:
+\begin{equation}
+\kappa_{i,j,t}
+=
+SC_j\cdot C_{i,j,t},
+\label{eq:startup_cost_per_mw_tech}
+\end{equation}
+where \(SC_j\) is the start-up-cost parameter for technology \(j\).
+
+\subsection{Static Benchmark, Dynamic Calibration, and Model Comparison}
+\label{subsec:validation_metrics}
+
+The static merit-order benchmark dispatches capacity based only on current operating margins. It ignores the previous online state and therefore cannot represent hysteresis or minimum-load operation as an online operating mode that preserves future availability. For both approaches, the same available capacity $C_{j,t}^{\mathrm{avail}}$ and  must-run quantity $\widehat Q_{j,t}^{\mathrm{must-run}}$  is implemented. Let $Q_{j,t}^{\mathrm{static}}$ denote the simulated flexible generation of technology \(j\) under this benchmark. The
+benchmark error is measured by the mean absolute error,
+\begin{equation}
+MAE_j^{\mathrm{static}}
+=
+\frac{1}{T}
+\sum_{t\in\mathcal{T}}
+\left|
+Q_{j,t}^{\mathrm{flex,obs}}
+-
+Q_{j,t}^{\mathrm{static}}
+\right|.
+\label{eq:mae_static}
+\end{equation}
+
+For a candidate start-up-cost parameter \(SC_j\), the rolling-horizon decision rule generates simulated flexible generation
+\[
+Q_{j,t}^{\mathrm{dyn}}(SC_j).
+\]
+The baseline calibration criterion is the mean absolute error:
+\begin{equation}
+MAE_j^{\mathrm{dyn}}(SC_j)
+=
+\frac{1}{T}
+\sum_{t\in\mathcal{T}}
+\left|
+Q_{j,t}^{\mathrm{flex,obs}}
+-
+Q_{j,t}^{\mathrm{dyn}}(SC_j)
+\right|.
+\label{eq:mae_dynamic}
+\end{equation}
+The calibrated start-up-cost parameter is
+\begin{equation}
+\widehat{SC}_j
+=
+\arg\min_{SC_j\in\mathcal{S}_j}
+MAE_j^{\mathrm{dyn}}(SC_j),
+\label{eq:sc_objective_mae}
+\end{equation}
+where \(\mathcal{S}_j\) is a grid of candidate start-up-cost values.
+
+The main validation statistic is the improvement of the MAE of the dynamic model relative to the static benchmark.
+
+The historical simulation also records starts, shutdowns, minimum-load hours, online capacity, offline capacity, and deviations from the static merit-order benchmark. These outputs are used to assess whether the calibrated rule
+produces plausible operating patterns. They are diagnostic outputs of the historical validation exercise and are not fixed inputs for the later fundamental model application.
+
+\subsection{Gas-Fired Generation Case Study}
+\label{subsec:gas_case_study_specification}
+
+As a first application, we apply the validation framework to German gas-fired generation using data from the ENTSO-E Transparency platform, especially capacities, availabilites, day-ahead prices, and the actual generation per production type. The case study covers the period from May to August 2024. Observed day-ahead prices over each rolling 24-hour decision window are used as proxies for expected prices. The rolling-horizon model therefore uses realized future prices within each decision window, while avoiding perfect foresight over the complete historical sample.
+
+Flexible gas-fired capacity is distributed equally across 50 synthetic efficiency classes. full-load efficiencies are uniformly distributed between 0.40 and 0.60. Minimum-load efficiency is six percentage points below full-load efficiency, and mso equals 30\% of available class capacity.
+The discount factor is one, and all synthetic classes are initially assumed to be offline.
+
+The uniform gas start-up-cost parameter is evaluated over the grid
+\[
+\mathcal{S}_{\mathrm{gas}}
+=
+\{0,20,40,\ldots,200\}
+\ \mathrm{EUR/MW}.
+\]
+
+\subsection{Historical Calibration of the Gas Start-Up-Cost Rule}
+\label{subsec:gas_calibration_results}
+
+Figure~\ref{fig:gas_objective_curve} presents the prediction errors obtained over the start-up-cost grid. Prediction errors initially decline as the assumed start-up cost increases. Positive start-up costs reduce frequent short-lived operating decisions and introduce persistence into the simulated dispatch.
+
+MAE (and RMSE) reach their minimum at
+\begin{equation}
+\widehat{SC}_{\mathrm{gas}}
+=
+120\ \mathrm{EUR/MW}.
+\label{eq:gas_calibrated_startup_cost}
+\end{equation}
+For start-up costs above this value, prediction errors increase again because fewer synthetic classes find it profitable to enter the online state. The objective curve therefore indicates that a moderate degree of state dependence improves the historical representation of flexible gas generation, whereas very high start-up costs suppress generation excessively.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/objective_curve.png}
+    \caption{Historical gas-generation prediction errors over the start-up-cost grid. The dashed line indicates the calibrated value of 120 EUR/MW.}
+    \label{fig:gas_objective_curve}
+\end{figure}
+
+The calibrated value should be interpreted as an implied parameter of the aggregate dynamic representation. It captures the degree of persistence required to improve the reproduction of historical flexible gas generation. It should not be interpreted directly as an engineering estimate of physical plant-level start-up costs.
+
+\subsection{Comparison with the Static Merit-Order Benchmark}
+\label{subsec:gas_static_comparison}
+
+Table~\ref{tab:gas_model_comparison} compares the calibrated dynamic model with the static merit-order benchmark. The dynamic model reduces the MAE from 2,139.9 MW to 1,433.9 MW, corresponding to an improvement of 33.0\%. The RMSE declines from 2,731.5 MW to 1,814.3 MW, corresponding to an improvement of 33.6\%. The total absolute generation error declines from approximately 6,267.8 GWh under the static benchmark to 4,199.9 GWh under the dynamic model. These results indicate that accounting for start-up costs and previous online states substantially improves the reproduction of observed flexible gas generation conditional on observed prices.
+
+\begin{table}[htbp]
+\centering
+\caption{First-stage historical gas-generation validation, May--August 2024}
+\label{tab:gas_model_comparison}
+\begin{tabular}{lrrr}
+\toprule
+Metric & Static benchmark & Dynamic model & Improvement \\
+\midrule
+MAE (MW)                   & 2,139.9 & 1,433.9 & 33.0\% \\
+RMSE (MW)                  & 2,731.5 & 1,814.3 & 33.6\% \\
+Total absolute error (GWh) & 6,267.8 & 4,199.9 & 33.0\% \\
+Bias (MW)                  &  -386.9 &  -973.1 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:gas_representative_week} illustrates the differences between the models during a representative week. The static merit-order benchmark frequently switches between zero generation and the dispatch of almost all available flexible gas capacity. It therefore produces pronounced generation spikes that substantially exceed observed generation.
+
+The dynamic model produces a more persistent and considerably smoother generation path. Start-up costs discourage short operating episodes during individual high-price hours. At the same time, the previous online state allows generation to continue across temporarily less profitable hours. This behavior is consistent with the hysteresis mechanism derived from the unit-level dynamic problem.
+
+However, in the observation period, the dynamic model frequently underestimates the magnitude of observed
+generation. Its improvement relative to the static benchmark therefore results primarily from avoiding extreme overproduction and introducing more realistic temporal persistence, rather than from fully reproducing observed generation levels.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/representative_week_flexible_generation.png}
+    \caption{Observed flexible gas generation and simulated generation from the calibrated dynamic model and the static merit-order benchmark during a representative week.}
+    \label{fig:gas_representative_week}
+\end{figure}
+
+\subsection{Dynamic Operating Patterns}
+\label{subsec:gas_operating_patterns}
+
+At the calibrated start-up cost, synthetic gas classes are offline in 78.1\% of all class-hours. They operate at mso in 5.9\% of class-hours and at full load in 16.0\% of class-hours. The simulation records 2,055 start-ups and 2,055 shutdowns.
+
+Average online flexible gas capacity amounts to approximately 2,479 MW, while average offline flexible capacity amounts to approximately 8,684 MW. Average minimum-load generation is approximately 200 MW, and average full-load generation is approximately 1,811 MW.
+
+\begin{table}[htbp]
+\centering
+\caption{Operating-state diagnostics for the historically calibrated gas model}
+\label{tab:gas_state_diagnostics}
+\begin{tabular}{lr}
+\toprule
+Diagnostic & Value \\
+\midrule
+Calibrated start-up cost (EUR/MW)    & 120 \\
+Number of start-ups                  & 2,055 \\
+Number of shutdowns                  & 2,055 \\
+Offline share                        & 78.1\% \\
+Minimum-load share                   & 5.9\% \\
+Full-load share                      & 16.0\% \\
+Average online capacity (MW)         & 2,479 \\
+Average offline capacity (MW)        & 8,684 \\
+Average minimum-load generation (MW) & 200 \\
+Average full-load generation (MW)    & 1,811 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The number of starts decreases substantially as the assumed start-up cost increases. With zero start-up costs, the model records 9,075 starts. At the calibrated parameter of 120 EUR/MW, this number declines to 2,055. This pattern demonstrates how start-up costs introduce persistence and hysteresis into the simulated operating decisions.
+
+Despite the improvement relative to the static benchmark, the calibrated dynamic model underestimates flexible gas generation. Mean observed flexible generation is 2,984.7 MW, whereas mean simulated flexible generation  is 2,011.5 MW. The resulting average bias is approximately \(-973.1\) MW. By comparison, the static benchmark has a smaller negative bias of \(-386.9\) MW but substantially larger absolute prediction errors. Potential explanations: chp, reserve etc
+
+The results nevertheless support the central first-stage hypothesis: including state dependence and start-up costs improves the historical reproduction of flexible gas generation relative to a static merit-order rule.
+
+\subsection{Limitations and Relation to the ParFUM Integration}
+\label{subsec:gas_case_study_limitations}
+
+The historical validation uses realized prices over each rolling 24-hour window as forecast proxies. It therefore assumes that the relevant future prices within each decision window are known when operating decisions are made. Moreover,
+electricity prices are treated as exogenous and are not recomputed in response to simulated gas-generation decisions.
+
+The analysis is restricted to the summer months of 2024. The results may therefore depend on the selected period, the estimated must-run component, the assumed efficiency distribution, and the definition of flexible available
+capacity.
+
+This historical validation is only a preliminary stage prior to ParFUM integration. It establishes that the rolling-horizon start-up-cost rule improves the reproduction of observed flexible gas generation conditional on observed
+prices. It does not constitute the ParFUM coupling and does not address endogenous price formation.
+
+The subsequent ParFUM integration represents a separate model stage. Only the calibrated decision rule and its parameter values are transferred. Historical operating-state paths are not imposed on ParFUM. Instead, thermal states are
+recomputed recursively within the fundamental model, and prices and thermal availability are jointly updated through the iterative coupling procedure.
+
+\section{Integration into the ParFUM Fundamental Model}
+\label{sec:parfum_integration}
+
+The central model-integration step is the embedding of the calibrated start-up-cost logic into the ParFUM fundamental market model. The historical validation provides an implied decision rule and technology-specific start-up cost parameters. These outputs are not used to impose historical online-state time series. Instead, the rule is embedded into ParFUM and applied recursively within each model run.
+
+The relevant transferable objects are
+\[
+\widehat{SC}_j,
+\qquad
+H,
+\qquad
+m_j,
+\qquad
+\delta_{\eta,j},
+\qquad
+[\underline{\eta}_j,\overline{\eta}_j],
+\]
+together with the rolling-horizon decision rule. In each model hour, the start-up module receives expected prices, fuel and carbon costs, and available thermal capacity from ParFUM. It then determines the dynamic online state of
+each synthetic thermal class. The start-up module is implemented as a dynamic availability layer rather than as an additional merit-order model. It does not determine final market dispatch or directly modify marginal costs. Instead, it maps expected prices into online states and translates these states into two inputs for ParFUM: dynamic pre-dispatch generation and dynamically available thermal capacity.
+
+For each class \(i\) of technology \(j\), the online state generated by the start-up module is
+\[
+s_{i,j,t}\in\{0,1\}.
+\]
+If the class is offline, it does not enter the market:
+\[
+s_{i,j,t}=0
+\quad\Rightarrow\quad
+Q_{i,j,t}^{\mathrm{pre}}=0,
+\qquad
+C_{i,j,t}^{\mathrm{avail,dyn}}=0.
+\]
+If the class is online, mso is treated as pre-dispatch
+generation and the remaining headroom is made available to ParFUM:
+\[
+s_{i,j,t}=1
+\quad\Rightarrow\quad
+Q_{i,j,t}^{\mathrm{pre}}=m_jC_{i,j,t},
+\qquad
+C_{i,j,t}^{\mathrm{avail,dyn}}=(1-m_j)C_{i,j,t}.
+\]
+Thus, an online class contributes a fixed minimum-load block before market clearing and a dispatchable headroom block to the merit order. ParFUM then performs the final market clearing above mso. Aggregating across classes gives technology-level pre-dispatch generation and dynamic availability:
+\begin{align}
+Q_{j,t}^{\mathrm{pre}}
+&=
+\sum_{i=1}^{N_j}
+Q_{i,j,t}^{\mathrm{pre}},
+\label{eq:pre_dispatch_tech}\\
+C_{j,t}^{\mathrm{avail,dyn}}
+&=
+\sum_{i=1}^{N_j}
+C_{i,j,t}^{\mathrm{avail,dyn}}.
+\label{eq:dynamic_availability_tech}
+\end{align}
+The net demand passed to ParFUM is adjusted for dynamic pre-dispatch generation:
+\begin{equation}
+D_t^{\mathrm{net}}
+=
+D_t
+-
+\sum_{j\in\mathcal{J}}
+Q_{j,t}^{\mathrm{pre}}.
+\label{eq:parfum_net_demand}
+\end{equation}
+ParFUM then clears the market using \(D_t^{\mathrm{net}}\), the dynamically available thermal capacities \(C_{j,t}^{\mathrm{avail,dyn}}\), and the standard technology-specific marginal-cost structure.
+
+Thus, start-up costs do not enter ParFUM as marginal-cost mark-ups. They enter through dynamic thermal availability and dynamic minimum-load generation. The market-clearing model then determines dispatch and prices conditional on these modified inputs.
+
+(a stricter variant treats classes that are kept online at mso as fixed minimum-load generation without making their remaining headroom mavailable to the merit order. This variant stays closer to the stand-alone historical validation model, where \(a=m_j\) directly corresponds to generation at mso)
+
+\section{Iterative Price-Quantity Coupling}
+\label{sec:iterative_coupling}
+
+Once the start-up-cost module is embedded into ParFUM, prices and thermal availability are jointly determined. Prices affect start-up and stay-online decisions through expected operating margins. These decisions determine which
+thermal capacity is offline and which capacity is online. Online capacity, in turn, determines minimum-load pre-dispatch generation and dynamically available headroom for ParFUM's market clearing.
+
+The integrated model is solved by iteration. First, ParFUM is run without the start-up-cost extension to obtain a baseline price path,
+\[
+p^{(0)}.
+\]
+This price path is used as the initial expected price path in the rolling 24-hour start-up module:
+\[
+p_{\mathrm{exp}}^{(0)}:=p^{(0)}.
+\]
+Conditional on \(p_{\mathrm{exp}}^{(0)}\), the module computes dynamic thermal states and hence modified pre-dispatch generation and dynamic availability. ParFUM is then run again with these modified inputs, producing an updated price path \(p^{(1)}\).
+
+More generally, at iteration \(r\), the procedure is
+\[
+p_{\mathrm{exp}}^{(r)}
+\longrightarrow
+\text{dynamic availability layer}
+\longrightarrow
+\left(
+Q^{\mathrm{pre},(r+1)},
+K^{\mathrm{avail,dyn},(r+1)}
+\right)
+\longrightarrow
+\text{ParFUM market clearing}
+\longrightarrow
+p^{(r+1)}.
+\]
+The updated prices are then used to form the expected price path for the next iteration. To reduce oscillations, we allow for price damping:
+\begin{equation}
+p_{\mathrm{exp}}^{(r+1)}
+=
+\lambda p^{(r+1)}
++
+(1-\lambda)p_{\mathrm{exp}}^{(r)},
+\qquad
+\lambda\in(0,1].
+\label{eq:price_damping}
+\end{equation}
+The next start-up iteration uses \(p_{\mathrm{exp}}^{(r+1)}\) as the expected price path.
+
+The procedure is repeated until prices and thermal quantities stabilize or a maximum number of iterations is reached. Price convergence is measured by ...
+
+
+Quantity convergence is evaluated by changes in thermal generation, online capacity, and dynamic availability...
+In addition, we monitor the share of class-hour states that change between
+iterations:
+
+...
+
+The iteration is considered converged when both prices and thermal quantities change only marginally. Hence, the integrated model does not treat prices as fixed inputs. Instead, prices and dynamic thermal availability are determined jointly through the interaction of the start-up module and ParFUM's market clearing.
+
+This is the mechanism through which price endogeneity enters the model. The approach does not require assuming strategic bidding or individual market power. A thermal class does not need to internalize its own price impact directly. Rather, price endogeneity arises because the market-clearing model recomputes prices conditional on the dynamic thermal states generated by the start-up-cost module.
+
+\end{document}
+
+\section{Interpretation}
+\label{sec:interpretation}
+
+The framework separates theory, historical validation, and model integration. The unit-level Bellman problem derives the relevant state dependence induced by start-up costs. The historical validation then asks whether the implied rolling-horizon rule improves the reproduction of observed German thermal generation relative to a static merit-order benchmark when prices are treated as observed and exogenous. The start-up-cost parameters are calibrated within this comparison and interpreted as implied parameters of the aggregate dynamic representation.
+
+The central model-integration step is the embedding of the calibrated rule into ParFUM as a dynamic thermal availability layer. Historical state paths from the validation stage are not imposed on the model. Instead, ParFUM recomputes online capacity, offline capacity, minimum-load generation, and dynamically available headroom recursively within each model run.
+
+The integrated model is solved by iterating between the start-up-cost module and ParFUM's market clearing. Prices generated by ParFUM determine expected operating margins in the start-up module, the resulting thermal states
+determine the thermal capacity available to ParFUM, ParFUM then recomputes prices conditional on this modified availability. Iteration continues until prices and thermal quantities stabilize. This procedure embeds the intertemporal start-up-cost logic into a parsimonious fundamental market model and introduces price endogeneity through the model-consistent interaction between prices and thermal availability.
+
+The central contribution is therefore not a marginal-cost correction, but a dynamic availability mechanism. Start-up costs determine whether flexible thermal capacity is offline or online. Online capacity contributes minimum-load generation before market clearing and dispatchable headroom to the merit order. This preserves the economic role of start-up costs while remaining compatible with a fundamental merit-order framework.
+
+

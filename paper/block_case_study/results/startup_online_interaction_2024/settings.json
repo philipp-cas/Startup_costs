@@ -1,0 +1,23 @@
+{
+  "new_runs": 7,
+  "reused_runs": 21,
+  "efficiency_full": 0.6,
+  "efficiency_minimum": 0.5,
+  "mso": 0.3,
+  "startup_hours": [
+    0,
+    0.8
+  ],
+  "online_adders": [
+    0,
+    10
+  ],
+  "transition": "startup_shutdown_mso",
+  "source_sha256": {
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a",
+    "results\\main_startup_comparison_2024\\metrics.csv": "fcb1bb5b990ba2da48e63af072d64e5d454be51e3d97dbc42ba34d24fbaaef35",
+    "results\\heatmaps_mso_startup_2024\\metrics.csv": "033924609f250bfe50b490b6137cdb1950f5698ede4ee7fbdef9a4985c253361"
+  }
+}

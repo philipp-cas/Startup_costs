@@ -1,0 +1,12 @@
+source_file,sha256
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\german_blocks_generation_capacity_redispatch_unavailability_2023_2024.csv,8b69891c9abea8a654bef22856669d3644cf5fcda546131cc11e239c365e480d
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\parameters_2024.json,a56fd2a4d250d523b0d12d36ac47e9b150c1457d80c00bfed955f2f822685002
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\data\market_2024.csv,1c9bd85b050ceae303fab6b1496037ff49314ae70734a30846c0a0876f0ce18f
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\data\external\entsoe_gas_outages_normalized.csv,c734955f731c3826befe37a0bffa5b689d1935095ae95e6530222768050324b6
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\run_case_study_2024.py,f8251a287071f835e60c3953c48a8b562ddb1b230042cf1b6e554903bacea6d5
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\optimization.py,f5825818bf541357a3377488fe00207ab724db043e9f86d1d195e725557d472e
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\evaluation.py,b9a921dd7ef6e9fb6187aa1f3bfa3d2f08daf1ba2cfb1970ec1b5887d1e88b86
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\observations.py,2b44cf9e8a1967525db261beacd3897fc08c934bfe4552809d690de2538123c7
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\availability.py,623271e14b00b88ca89fb1bc1159500953cb5db351c1b23bda02dbc1a75d1817
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\fixed_parameters.py,b2e0551f221034abf7313bbd97f6a7f01f33969fc5286bb1807091bedf61ee46
+C:\Users\Philipp.Castro\OneDrive - Universitaet Duisburg-Essen\Dokumente\Git\Startup_costs\paper\block_case_study\plot_case_study_2024.py,94c194117f51b5cd27a642f71745dcc6866e50345ad06eb370bffe5f8e81cea6

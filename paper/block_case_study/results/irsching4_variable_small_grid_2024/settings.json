@@ -1,0 +1,19 @@
+{
+  "efficiency_full": 0.6,
+  "efficiency_minimum": 0.5,
+  "mso": 0.3,
+  "transition": "startup_shutdown_mso",
+  "startup_hours": [
+    0,
+    0.5,
+    1
+  ],
+  "adders": [
+    5.0,
+    10.0,
+    15.0
+  ],
+  "adder_type": "variable_eur_per_mwh",
+  "startup_cost_basis": "Original full-load fuel/CO2 and 2 EUR/MWh VOM; added surcharge excluded",
+  "evaluation": "Original primary mask, 5987 hours; starts only across adjacent valid hours; >=10 MW ON"
+}

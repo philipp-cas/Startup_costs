@@ -1,0 +1,73 @@
+{
+  "designs": [
+    [
+      "online6",
+      0.6,
+      0.5,
+      6.0,
+      0.0,
+      "Online +6 \u20ac"
+    ],
+    [
+      "online10",
+      0.6,
+      0.5,
+      10.0,
+      0.0,
+      "Online +10 \u20ac"
+    ],
+    [
+      "online12",
+      0.6,
+      0.5,
+      12.0,
+      0.0,
+      "Online +12 \u20ac"
+    ],
+    [
+      "eta56",
+      0.56,
+      0.46,
+      0.0,
+      0.0,
+      "Wirkungsgrad 56/46 %"
+    ],
+    [
+      "eta54",
+      0.54,
+      0.44,
+      0.0,
+      0.0,
+      "Wirkungsgrad 54/44 %"
+    ],
+    [
+      "variable15",
+      0.6,
+      0.5,
+      0.0,
+      15.0,
+      "Variabel +15 \u20ac/MWh"
+    ]
+  ],
+  "startup_hours": [
+    0.0,
+    0.3,
+    0.5,
+    0.8
+  ],
+  "new_runs_this_execution": 131,
+  "total_cases": 168,
+  "fixed": "MSO 30%; nominal Pmax; start/stop via MSO; original primary masks; full-year perfect foresight",
+  "startup_basis": "Full-load fuel/CO2 + original VOM at scenario efficiency; added online and variable costs excluded",
+  "interpretation": "Exploratory in-sample sensitivity, not independent validation; equal plant weights in normalized MAE",
+  "fingerprint": {
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a",
+    "ramp_optimization.py": "ff83fb74bf9f908877ccbb9f82b6a58053eaaede6237697179d861782659d03b",
+    "fixed_parameters.py": "b2e0551f221034abf7313bbd97f6a7f01f33969fc5286bb1807091bedf61ee46",
+    "results\\heatmaps_mso_startup_2024\\metrics.csv": "033924609f250bfe50b490b6137cdb1950f5698ede4ee7fbdef9a4985c253361",
+    "results\\online_adder_transfer_2024\\metrics.csv": "fad5e4f0cc74609bd09f6ccb7448085ca5da0e355df2afa76927e31cf7f6eac2",
+    "results\\main_startup_comparison_2024\\metrics.csv": "fcb1bb5b990ba2da48e63af072d64e5d454be51e3d97dbc42ba34d24fbaaef35"
+  }
+}

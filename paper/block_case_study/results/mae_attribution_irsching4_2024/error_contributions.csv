@@ -1,0 +1,43 @@
+category,label,group,hours,absolute_error_mwh,mae_contribution_mw,error_share_percent,mean_absolute_error_within_category_mw,startup_hours
+extra_run,Modelllauf ohne reale Überschneidung,false_online,395,171072.0,28.573910138633707,34.43914295912264,433.0936708860759,0.0
+early_start,Modell schaltet zu früh ein,false_online,21,7233.35,1.2081760481042259,1.456172691751834,344.4452380952381,0.0
+late_stop,Modell schaltet zu spät aus,false_online,63,23764.149999999994,3.9692917988976104,4.784049751870757,377.2087301587301,0.0
+bridged_pause,Reale Betriebspause wird überbrückt,false_online,5,2880.0,0.48104225822615665,0.5797835515003812,576.0,0.0
+missed_run,Realer Lauf ohne Modellüberschneidung,false_offline,14,4270.875,0.7133581092366795,0.8597857901090938,305.0625,0.0
+late_start,Modell schaltet zu spät ein,false_offline,84,9336.275000000001,1.5594245866043095,1.8795203740570214,111.14613095238097,0.0
+early_stop,Modell schaltet zu früh aus,false_offline,107,26117.850000000002,4.3624269250041765,5.257881885609107,244.09205607476636,0.0
+interrupted_run,Modell unterbricht realen Betrieb,false_offline,178,86315.79999999999,14.417203941874059,17.37655592867937,484.92022471910104,0.0
+boundary_false_online,Nur Modell an: am Rand nicht zuordenbar,false_online,52,23500.8,3.9253048271254385,4.73103378024311,451.9384615384615,0.0
+boundary_false_offline,Nur Realität an: am Rand nicht zuordenbar,false_offline,2,318.125,0.05313596124937364,0.06404293136147873,159.0625,0.0
+both_online_high,Beide an: Modellleistung zu hoch,both_online,958,70087.04999999999,11.706539168197759,14.109485681661383,73.15975991649267,0.0
+both_online_low,Beide an: Modellleistung zu niedrig,both_online,664,71613.975,11.961579255052614,14.416876653666497,107.85237198795181,0.0
+both_online_equal,Beide an: gleiche Leistung,both_online,1,0.0,0.0,0.0,0.0,0.0
+both_offline,Beide unter 10 MW: Restabweichung,both_offline,3443,226.85000000000002,0.037890429263404045,0.04566802036731302,0.06588730758059833,0.0
+extra_run,Modelllauf ohne reale Überschneidung,false_online,124,57715.200000000004,9.64008685485218,13.696088376068152,465.44516129032263,0.5
+early_start,Modell schaltet zu früh ein,false_online,39,17614.149999999998,2.9420661433105058,4.179920628696094,451.64487179487173,0.5
+late_stop,Modell schaltet zu spät aus,false_online,151,68003.82500000001,11.358581092366796,16.13762747267051,450.35645695364246,0.5
+bridged_pause,Reale Betriebspause wird überbrückt,false_online,34,19165.125,3.2011232670786702,4.547974289933902,563.6801470588235,0.5
+missed_run,Realer Lauf ohne Modellüberschneidung,false_offline,78,30371.175000000003,5.07285368297979,7.207222653391684,389.3740384615385,0.5
+late_start,Modell schaltet zu spät ein,false_offline,74,7218.85,1.2057541339569067,1.7130670529354413,97.55202702702704,0.5
+early_stop,Modell schaltet zu früh aus,false_offline,110,33098.87500000001,5.528457491231002,7.854518690889625,300.8988636363637,0.5
+interrupted_run,Modell unterbricht realen Betrieb,false_offline,35,16310.1,2.7242525471855688,3.8704634311673383,466.0028571428572,0.5
+boundary_false_online,Nur Modell an: am Rand nicht zuordenbar,false_online,74,38582.95,6.444454651745448,9.155915478234826,521.3912162162162,0.5
+boundary_false_offline,Nur Realität an: am Rand nicht zuordenbar,false_offline,2,318.125,0.05313596124937364,0.0754925585398072,159.0625,0.5
+both_online_high,Beide an: Modellleistung zu hoch,both_online,1102,90228.725,15.070774177384333,21.41170075924453,81.87724591651543,0.5
+both_online_low,Beide an: Modellleistung zu niedrig,both_online,606,42554.25,7.107775179555704,10.098323643984568,70.22153465346534,0.5
+both_online_equal,Beide an: gleiche Leistung,both_online,1,0.0,0.0,0.0,0.0,0.5
+both_offline,Beide unter 10 MW: Restabweichung,both_offline,3557,217.8,0.0363788207783531,0.05168496424352066,0.06123137475400619,0.5
+extra_run,Modelllauf ohne reale Überschneidung,false_online,14,7257.6,1.212226490729915,1.5352322214308483,518.4,1.0
+early_start,Modell schaltet zu früh ein,false_online,38,19058.449999999997,3.1833054952396855,4.031518205815799,501.53815789473674,1.0
+late_stop,Modell schaltet zu spät aus,false_online,129,58561.024999999994,9.781363788207782,12.387672577714042,453.9614341085271,1.0
+bridged_pause,Reale Betriebspause wird überbrückt,false_online,134,57792.325,9.65296893268749,12.225066067488363,431.28600746268654,1.0
+missed_run,Realer Lauf ohne Modellüberschneidung,false_offline,284,113488.95000000001,18.95589610823451,24.006819446697875,399.6089788732395,1.0
+late_start,Modell schaltet zu spät ein,false_offline,60,10105.95,1.6879822949724403,2.137756292461569,168.4325,1.0
+early_stop,Modell schaltet zu früh aus,false_offline,72,23212.800000000003,3.8772006013028233,4.910306232036762,322.40000000000003,1.0
+interrupted_run,Modell unterbricht realen Betrieb,false_offline,0,0.0,0.0,0.0,0.0,1.0
+boundary_false_online,Nur Modell an: am Rand nicht zuordenbar,false_online,125,56261.25,9.397235677300818,11.901191002256436,450.09,1.0
+boundary_false_offline,Nur Realität an: am Rand nicht zuordenbar,false_offline,2,318.125,0.05313596124937364,0.06729438801293659,159.0625,1.0
+both_online_high,Beide an: Modellleistung zu hoch,both_online,1051,95814.30000000002,16.003724736930018,20.268022574107384,91.16489058039964,1.0
+both_online_low,Beide an: Modellleistung zu niedrig,both_online,538,30667.125000000007,5.122285785869385,6.487152562644334,57.002091078066925,1.0
+both_online_equal,Beide an: gleiche Leistung,both_online,1,0.0,0.0,0.0,0.0,1.0
+both_offline,Beide unter 10 MW: Restabweichung,both_offline,3539,198.4,0.0331384666778019,0.04196842933364753,0.056061034190449284,1.0

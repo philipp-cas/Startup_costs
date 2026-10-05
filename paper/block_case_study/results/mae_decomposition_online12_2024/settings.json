@@ -1,0 +1,20 @@
+{
+  "efficiency_full": 0.6,
+  "efficiency_minimum": 0.5,
+  "mso": 0.3,
+  "online_adder": 12,
+  "startup_hours": [
+    0,
+    0.5
+  ],
+  "transition": "startup_shutdown_mso",
+  "evaluation": "Unchanged primary masks, ON >=10MW",
+  "decomposition": "Category absolute errors divided by ALL valid hours and nominal capacity; categories can change between models",
+  "source_sha256": {
+    "results\\fixed_parameters_2024\\run_config.json": "602cb7ee35629ceb963977a103ca746d192f8edbda5651d0d965088e162e0633",
+    "results\\fixed_parameters_2024\\dispatch_2024.csv": "59ebc1a28eea8e0a00b6fe0191923fc686d68cc6052054e61735ea6cbc253ce8",
+    "results\\fixed_parameters_2024\\cost_inputs_2024.csv": "49a56fd60ec30a98f98dd00f374da263eaf7f2bd7a887d2decda0b173112a30a",
+    "results\\online_adder_transfer_2024\\metrics.csv": "fad5e4f0cc74609bd09f6ccb7448085ca5da0e355df2afa76927e31cf7f6eac2",
+    "results\\seven_units_small_grid_2024\\metrics.csv": "c19bca244d9afae23d5bd8c0a77cc29f95b6ca2e6c7c80bdd80d9519359ee250"
+  }
+}

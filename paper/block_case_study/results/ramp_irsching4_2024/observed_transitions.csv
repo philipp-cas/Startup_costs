@@ -1,0 +1,3 @@
+event,count,below_30_percent,median_percent_capacity,p10_percent_capacity,p90_percent_capacity
+first_online_hour,142,94,15.164930555555555,4.205295138888889,40.903211805555564
+last_online_hour,140,88,16.40190972222222,2.78125,54.77387152777777
